@@ -30,7 +30,16 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: code/infront/backend/package-lock.json
-      - run: npm ci && npm test && node tests/cloud-integration.mjs
+      - name: Install dependencies and run isolated unit tests
+        run: npm ci && npm test
+        timeout-minutes: 3
+        working-directory: code/infront/backend
+        env:
+          REDIS_URL: ''
+          DATABASE_URL: ''
+      - name: Verify SQLite and real Redis integration
+        run: node tests/cloud-integration.mjs
+        timeout-minutes: 3
         working-directory: code/infront/backend
         env:
           REDIS_URL: redis://127.0.0.1:16379/15
