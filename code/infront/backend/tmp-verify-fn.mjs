@@ -1,0 +1,13 @@
+import { getPlot, listPlots, listDevices, recordReading, listReadings, listCommands, ackCommand, listDiagnoses, getDiagnosis, plotHealthOverview, getDiagnosis as gd } from './src/disease.mjs';
+import { db } from './src/db.mjs';
+const plot = await getPlot('G01'); console.log('getPlot G01:', plot?.name, plot?.crop);
+console.log('listPlots:', (await listPlots()).length);
+console.log('listDevices:', (await listDevices()).length);
+const r = await recordReading({ deviceId:'stm32_g01_01', plotCode:'G01', moisture:35, temperature:22 });
+console.log('recordReading id:', r.id);
+console.log('listReadings:', (await listReadings({ plotCode:'G01', limit:5 })).length);
+console.log('listCommands:', (await listCommands({})).length);
+console.log('listDiagnoses:', (await listDiagnoses({})).length);
+console.log('getDiagnosis(999):', await getDiagnosis(999));
+console.log('plotHealthOverview:', (await plotHealthOverview()).length);
+await db.close(); console.log('ALL OK');

@@ -1,0 +1,62 @@
+name: Huawei deployment validation
+on:
+  workflow_dispatch:
+  push:
+    paths: ['code/infront/backend/**', 'code/deploy-huawei/**', '.github/workflows/huawei-validation.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-disposable-root
+          MYSQL_DATABASE: hejian_test
+          MYSQL_USER: hejian_ci
+          MYSQL_PASSWORD: ci-only-disposable-password
+        ports: ['13306:3306']
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 5s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:7.2-alpine
+        ports: ['16379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: code/infront/backend/package-lock.json
+      - run: npm ci && npm test && node tests/cloud-integration.mjs
+        working-directory: code/infront/backend
+        env:
+          REDIS_URL: redis://127.0.0.1:16379/15
+      - name: Verify MySQL schema, login and Redis cache
+        run: |
+          docker cp ${{ job.services.mysql.id }}:/var/lib/mysql/public_key.pem /tmp/hejian-mysql-public.pem
+          node tests/cloud-integration.mjs
+        working-directory: code/infront/backend
+        env:
+          TEST_DATABASE_URL: mysql://hejian_ci:ci-only-disposable-password@127.0.0.1:13306/hejian_test
+          MYSQL_SERVER_PUBLIC_KEY: /tmp/hejian-mysql-public.pem
+          REDIS_URL: redis://127.0.0.1:16379/14
+      - name: Validate deployment configuration
+        working-directory: code/deploy-huawei
+        run: |
+          cp env.production.example .env.production
+          API_DOMAIN=example.invalid docker compose config --quiet
+      - name: Build actual backend image
+        run: docker build -t hejian-backend:ci code/infront/backend
+      - name: Smoke test the built image
+        shell: bash
+        run: |
+          docker run -d --name hejian-ci -p 127.0.0.1:18880:8787 -e AUTH_SECRET=ci-only-32-character-secret-not-for-production -e CLOUD_LOGIN_PASSWORD=ci-only-unique-password -e CLOUD_LOGIN_USERNAME=ciuser -e DEEPSEEK_API_KEY=ci-placeholder hejian-backend:ci
+          trap 'docker logs hejian-ci; docker rm -f hejian-ci' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:18880/api/health; then exit 0; fi
+            sleep 2
+          done
+          exit 1

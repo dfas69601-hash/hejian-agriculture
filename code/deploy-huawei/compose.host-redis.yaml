@@ -1,0 +1,11 @@
+# Use with: docker compose -f compose.yaml -f compose.host-redis.yaml ...
+# Redis is installed on the ECS OS. This file does not install Redis or create DCS.
+services:
+  backend:
+    networks:
+      - default
+      - host-redis
+networks:
+  host-redis:
+    external: true
+    name: hejian-host

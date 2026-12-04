@@ -1,0 +1,9 @@
+{$API_DOMAIN} {
+  handle /api/* {
+    reverse_proxy backend:8787
+  }
+  handle {
+    root * /srv
+    file_server
+  }
+}

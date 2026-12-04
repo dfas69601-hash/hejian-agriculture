@@ -1,0 +1,31 @@
+services:
+  backend:
+    build: ../infront/backend
+    restart: unless-stopped
+    init: true
+    env_file: .env.production
+    volumes:
+      - backend-data:/app/data
+      - ./certs:/certs:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  gateway:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  backend-data:
+  caddy-data:
+  caddy-config:

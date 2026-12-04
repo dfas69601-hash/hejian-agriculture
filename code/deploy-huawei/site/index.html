@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>禾见农创 · 云端演示</title>
+<style>body{font:16px system-ui;max-width:900px;margin:45px auto;padding:20px;background:#f4f8f5;color:#173d30}section{background:white;padding:24px;margin:18px 0;border-radius:16px}input,button,textarea{font:inherit;padding:10px;margin:5px;max-width:90%}button{background:#175d42;color:white;border:0;border-radius:6px}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:block}</style>
+<h1>禾见农创 · 农业 AI 云端演示</h1><p>查看服务状态 → 登录 → 查看园区概览 → 带地块上下文提问。园区初始数据为演示数据，AI 建议需人工核实。</p>
+<section><h2>1. 服务与云缓存</h2><button id="health">检查服务</button><pre id="status">尚未检测</pre></section>
+<section><h2>2. 登录</h2><label>账号<input id="username" autocomplete="username"></label><label>密码<input id="password" type="password" autocomplete="current-password"></label><button id="login">登录</button><button id="logout">退出</button><p id="auth">未登录</p></section>
+<section><h2>3. 园区概览</h2><p>连续加载两次可观察 Redis 的 miss / hit；缓存有效期 15 秒。unavailable 表示缓存故障，业务回退读取数据库。</p><button id="overview">加载概览</button><pre id="plots"></pre></section>
+<section><h2>4. AI 农技问答</h2><label>地块<input id="plot" value="G03"></label><label>作物<input id="crop" value="番茄"></label><label>生长期<input id="stage" value="结果期"></label><label>问题<textarea id="question">叶片发黄应如何排查？</textarea></label><button id="ask">提交问题</button><pre id="answer"></pre></section>
+<script>
+let token=''; const el=id=>document.getElementById(id);
+async function api(path,body){const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(d.message||'请求失败');return d;}
+function action(id,out,fn){el(id).onclick=async()=>{el(id).disabled=true;el(out).textContent='处理中…';try{el(out).textContent=JSON.stringify(await fn(),null,2)}catch(e){el(out).textContent=e.message}finally{el(id).disabled=false}}}
+action('health','status',()=>api('health'));
+action('login','auth',async()=>{token='';const d=await api('auth/login',{username:el('username').value,password:el('password').value});token=d.token;el('password').value='';return {user:d.user.displayName,role:d.user.role}});
+el('logout').onclick=()=>{token='';['auth','plots','answer'].forEach(id=>el(id).textContent='');el('auth').textContent='已退出'};
+action('overview','plots',()=>api('overview/plots'));
+action('ask','answer',()=>api('ai/chat',{question:el('question').value,context:{plotId:el('plot').value,crop:el('crop').value,stage:el('stage').value,detectedDiseases:[]},history:[]}));
+</script></html>
