@@ -1,0 +1,309 @@
+/* 禾见农创 · 认证页 —— 有机自然 · 农业大地色系
+   品牌色：#f2f0e9 背景 / #faf9f4 卡片 / #1e4d3a 深绿主色 / #a4b448 橄榄绿点缀 / #3a3a35 正文 */
+
+:root {
+  --bg: #f2f0e9;
+  --card: #faf9f4;
+  --ink: #3a3a35;
+  --ink-soft: #77755f;
+  --green: #1e4d3a;
+  --green-deep: #14382a;
+  --olive: #a4b448;
+  --line: #dcd7c5;
+  --error: #a8502e;
+  --radius: 10px;
+  --serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", Georgia, serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+}
+
+/* 键盘用户跳过装饰直达表单 */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  z-index: 10;
+  padding: 8px 14px;
+  background: var(--green);
+  color: #f6f4ec;
+  border-radius: 0 0 8px 0;
+  text-decoration: none;
+}
+.skip-link:focus { left: 0; }
+
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 2px;
+}
+
+/* 顶栏 */
+.auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  border-bottom: 1px solid rgba(30, 77, 58, .1);
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: .12em;
+}
+.brand-mark svg { width: 20px; height: 20px; }
+.back-link {
+  color: var(--green);
+  text-decoration: none;
+  font-size: 14px;
+  letter-spacing: .04em;
+  border-bottom: 1px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.back-link:hover { color: #7f8f2f; border-color: currentColor; }
+
+/* 桌面双栏：左品牌视觉区 + 右表单卡片 */
+.auth-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(320px, 5fr) 7fr;
+}
+
+/* 品牌视觉区 */
+.brand-pane {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px 56px 220px;
+  background: linear-gradient(150deg, #266048 0%, var(--green) 46%, #123227 100%);
+  color: #f6f4ec;
+}
+.brand-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 420px;
+}
+.brand-leaf {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 18px;
+  transform-origin: 50% 90%;
+  animation: leaf-sway 5.5s ease-in-out infinite alternate;
+}
+.brand-title {
+  margin: 0 0 14px;
+  font-family: var(--serif);
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+.brand-slogan {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: .06em;
+  color: rgba(246, 244, 236, .78);
+}
+
+/* 田垄生长曲线：页面加载时逐条“生长”一次，是本页的记忆点 */
+.brand-furrows {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 100%;
+  height: 240px;
+}
+.brand-furrows path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: furrow-grow 2s ease-out forwards;
+}
+.furrow-1 { stroke: rgba(164, 180, 72, .85); stroke-width: 2.5; }
+.furrow-2 { stroke: rgba(164, 180, 72, .5); stroke-width: 2; animation-delay: .18s; }
+.furrow-3 { stroke: rgba(246, 244, 236, .35); stroke-width: 2; animation-delay: .36s; }
+
+/* 表单区 */
+.form-pane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 34px 30px;
+  background: var(--card);
+  border: 1px solid rgba(30, 77, 58, .08);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px -18px rgba(30, 77, 58, .25);
+  animation: view-in .4s ease both;
+}
+.card-heading {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 26px;
+  letter-spacing: .1em;
+  color: var(--green);
+}
+.card-sub {
+  margin: 0 0 24px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* 字段 */
+.field { margin-bottom: 18px; }
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  letter-spacing: .03em;
+  transition: color .2s;
+}
+.field:focus-within label { color: var(--green); }
+.optional {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.field input {
+  width: 100%;
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(164, 180, 72, .3);
+}
+.field-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/* 主按钮：悬停深化 + 轻微上浮 */
+.submit-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: .3em;
+  text-indent: .3em; /* 补偿末字符字距，保持视觉居中 */
+  color: #f6f4ec;
+  background: var(--green);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background .2s, transform .16s, box-shadow .2s;
+}
+.submit-btn:hover:not(:disabled) {
+  background: var(--green-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -10px rgba(20, 56, 42, .55);
+}
+.submit-btn:active:not(:disabled) { transform: none; box-shadow: none; }
+.submit-btn:disabled { opacity: .62; cursor: not-allowed; }
+
+/* 视图切换链接 */
+.switch-line {
+  margin: 20px 0 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.link-btn {
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--green);
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(30, 77, 58, .35);
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.link-btn:hover { color: #7f8f2f; border-color: currentColor; }
+
+/* 状态输出区：登录/注册共用，错误信息可被读屏感知 */
+.auth-status {
+  min-height: 22px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.auth-status.error { color: var(--error); font-weight: 500; }
+.auth-status.info { color: var(--green); }
+
+.noscript-tip {
+  margin: 0;
+  padding: 12px 20px;
+  font-size: 14px;
+  text-align: center;
+  background: #f6e7d8;
+  color: var(--error);
+}
+
+/* 视图切换淡入（hidden 切换时重播） */
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes leaf-sway {
+  from { transform: rotate(-3deg) scale(1); }
+  to { transform: rotate(2.5deg) scale(1.07); }
+}
+@keyframes furrow-grow { to { stroke-dashoffset: 0; } }
+
+/* ≤720px：单栏，品牌区收为顶部横条 */
+@media (max-width: 720px) {
+  .auth-stage { grid-template-columns: 1fr; }
+  .auth-header { padding: 12px 18px; }
+  .brand-mark span { display: none; } /* 横条已有大标题，顶栏仅留叶形标识 */
+  .brand-pane { padding: 26px 24px 74px; }
+  .brand-leaf { width: 30px; height: 30px; margin-bottom: 8px; }
+  .brand-title { margin-bottom: 6px; font-size: 24px; letter-spacing: .14em; }
+  .brand-slogan { font-size: 13px; }
+  .brand-furrows { height: 80px; }
+  .form-pane { padding: 32px 20px 40px; }
+  .auth-card { padding: 28px 22px 24px; border-radius: 14px; }
+}
+
+/* 减少动态效果偏好：静止呈现所有装饰与过渡 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .brand-furrows path { stroke-dashoffset: 0; }
+}

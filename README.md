@@ -14,4 +14,6 @@
 
 ## 验证范围
 
-本机 Docker、MySQL 8.0、Redis 和独立容器真实 AI 问答已有验证；华为云 ECS/RDS、公网 HTTPS Demo 尚未验收。Actions 的 Huawei deployment validation 可手动运行；使用临时数据库和占位 AI 密钥，不调用真实付费 AI 服务。首次手动运行 #2 超时取消；修复后提交 `de9bccf` 的 [push 运行 #3](https://github.com/dfas69601-hash/hejian-agriculture/actions/runs/47288700056) 已成功通过：单元测试、SQLite/Redis、MySQL/Redis、Compose 校验、Docker 构建及容器健康检查。修复后手动触发的成功记录尚待补充。CI 成功不等同于华为云部署验收。
+本机 Docker、MySQL 8.0、Redis 和独立容器真实 AI 问答已有验证。华为云 Flexus L 公网 Demo 已上线：<https://123.249.20.89/demo/>；三维大屏为 <https://123.249.20.89/>。登录、Redis `miss → hit`、12 个地块查询、真实 AI 问答、6 个业务页面浮动粒子与点击特效均已验收。业务数据库仍为 SQLite，华为云 RDS 尚未接入。
+
+Actions 的 Huawei deployment validation 使用临时数据库和占位 AI 密钥，不调用真实付费 AI 服务。修复后提交 `de9bccf` 的 [push 运行 #3](https://github.com/dfas69601-hash/hejian-agriculture/actions/runs/47288700056) 已成功通过：单元测试、SQLite/Redis、MySQL/Redis、Compose 校验、Docker 构建及容器健康检查。CI 成功与云端部署分别记录。

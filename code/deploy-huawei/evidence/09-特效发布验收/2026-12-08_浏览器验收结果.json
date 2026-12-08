@@ -1,0 +1,74 @@
+{
+  "checkedAt": "2026-12-08T13:03:00Z",
+  "baseUrl": "https://123.249.20.89/demo/",
+  "assetVersion": "fx.js?v=3",
+  "pages": [
+    {
+      "page": "index.html",
+      "ambientParticles": 10,
+      "ripples": 1,
+      "leaves": 6,
+      "consoleErrors": [],
+      "failedResponses": []
+    },
+    {
+      "page": "overview.html",
+      "ambientParticles": 10,
+      "ripples": 1,
+      "leaves": 7,
+      "consoleErrors": [],
+      "failedResponses": []
+    },
+    {
+      "page": "resources.html",
+      "ambientParticles": 10,
+      "ripples": 1,
+      "leaves": 6,
+      "consoleErrors": [],
+      "failedResponses": []
+    },
+    {
+      "page": "chat.html",
+      "ambientParticles": 10,
+      "ripples": 1,
+      "leaves": 7,
+      "consoleErrors": [],
+      "failedResponses": []
+    },
+    {
+      "page": "account.html",
+      "ambientParticles": 10,
+      "ripples": 1,
+      "leaves": 5,
+      "consoleErrors": [],
+      "failedResponses": []
+    },
+    {
+      "page": "auth.html",
+      "ambientParticles": 10,
+      "ripples": 1,
+      "leaves": 7,
+      "consoleErrors": [],
+      "failedResponses": []
+    }
+  ],
+  "heroParallax": [
+    {
+      "speed": "0.22",
+      "transform": "translate3d(-17.70px, 13.18px, 0px)"
+    },
+    {
+      "speed": "0.12",
+      "transform": "translate3d(-9.65px, 7.19px, 0px)"
+    },
+    {
+      "speed": "0.05",
+      "transform": "translate3d(-4.02px, 3.00px, 0px)"
+    }
+  ],
+  "backendHealth": {
+    "ok": true,
+    "service": "agri-warehouse-backend",
+    "cache": "connected"
+  }
+}

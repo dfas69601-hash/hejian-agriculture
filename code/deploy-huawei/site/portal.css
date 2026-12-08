@@ -1,0 +1,49 @@
+* { box-sizing: border-box; }
+:root { --green:#14745a; --ink:#192b27; --muted:#596d66; --line:#e2e9e5; --width:1160px; scroll-padding-top:20px; }
+body { margin:0; background:#f5f7f6; color:var(--ink); font:15px/1.65 Inter,"Microsoft YaHei",sans-serif; }
+a { color:var(--green); text-decoration:none; } a:hover { text-decoration:underline; }
+header { background:white; border-bottom:1px solid var(--line); }
+.nav-inner,.hero-inner,.content { width:min(calc(100% - 64px),var(--width)); margin:auto; }
+.nav-inner,nav,.brand { display:flex; align-items:center; }
+.nav-inner { min-height:68px; gap:58px; } nav { gap:30px; } nav a { color:#394c44; }
+.brand { font-size:22px; font-weight:750; color:#193f32; gap:9px; }
+.brand i { width:24px; height:24px; border-radius:75% 10% 75% 10%; background:linear-gradient(135deg,#72ad78 48%,#257759 49%); }
+.account-link { margin-left:auto; border:1px solid #c8dcd1; border-radius:24px; padding:5px 17px; }
+.hero { position:relative; overflow:hidden; background:#f1f6f0; }
+.hero-bg { position:absolute; inset:-30px; background:#f1f6f0 url('./park-daylight.webp') center/cover no-repeat; will-change:transform; }
+.hero-mid { position:absolute; inset:0; pointer-events:none; will-change:transform; background:radial-gradient(46% 38% at 82% 16%,rgba(207,230,207,.4),transparent 72%),radial-gradient(52% 44% at 10% 90%,rgba(232,243,224,.42),transparent 74%); }
+.hero-inner { position:relative; padding:clamp(70px,8vw,120px) 0 108px; }
+h1,h2,h3,p { margin:0; } h1 { font-size:clamp(36px,4vw,60px); letter-spacing:-.045em; line-height:1.25; } h1 span {color:#256a50;}
+.hero p { margin:16px 0 28px; color:#40564c; }
+.cta,button { background:var(--green); color:white; border:0; padding:10px 19px; border-radius:7px; font:inherit; cursor:pointer; }
+.cta { display:inline-block; } .secondary { margin-left:19px; } button:hover,.cta:hover { filter:brightness(.94); } button:disabled { opacity:.6; }
+.content { position:relative; margin-top:-35px; padding-bottom:60px; }
+.metrics,.panel { background:white; border-radius:16px; } .metrics { display:grid; grid-template-columns:repeat(3,1fr) auto; align-items:center; padding:24px 4%; box-shadow:0 7px 30px #193a2410; }
+.metrics div { display:flex; gap:12px; align-items:baseline; color:var(--muted); }
+.metrics b { color:var(--ink); font-size:clamp(26px,2.8vw,38px); line-height:1.2; font-weight:630; }
+small,.axis,.bulletin-meta { color:var(--muted); font-size:13px; }
+.section-title { margin:50px 0 20px; font-size:30px; font-weight:660; }
+.pair,aside,.tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; }
+.pair { align-items:stretch; } .tools { margin-top:20px; }
+.panel { padding:clamp(20px,2.5vw,34px); } .panel h2 { font-size:21px; margin-bottom:6px; }
+.panel h3 { font-size:19px; margin-top:15px; } .panel p { color:var(--muted); margin:8px 0 14px; }
+.chart { display:block; width:100%; height:90px; margin-top:12px; } .axis { display:flex; justify-content:space-between; }
+label { display:block; margin:12px 0; } input,textarea { width:100%; padding:9px 12px; margin-top:5px; border:1px solid #cbd7d1; border-radius:7px; font:inherit; color:inherit; }
+.fields,.bulletins-head { display:flex; gap:12px; } .fields label { flex:1; min-width:0; }
+.link { background:transparent; color:var(--green); } #overview { margin-top:15px; }
+dl { display:grid; grid-template-columns:1fr auto; } dt,dd { margin:0; padding:10px 0; border-bottom:1px solid var(--line); }
+output { display:block; white-space:pre-wrap; overflow-wrap:anywhere; } output:not(:empty) { margin-top:10px; }
+.bulletin { border-top:1px solid var(--line); padding:12px 0; } .bulletin-title { font-weight:600; }
+@media(max-width:720px) {
+ .nav-inner,.hero-inner,.content { width:calc(100% - 36px); }
+ .nav-inner { gap:12px; flex-wrap:wrap; padding:10px 0; } .brand {font-size:20px;} nav { order:3; width:100%; gap:24px; } .account-link {font-size:13px;}
+ .hero-bg { background-position:66% center; } .hero-inner { padding:48px 0 85px; } .hero p { max-width:19em; }
+ .hero-bg { background-image:linear-gradient(90deg,#f9fbf3ed,#f9fbf385 64%,transparent),url('./park-daylight.webp'); }
+ .metrics { grid-template-columns:repeat(3,1fr); gap:8px; padding:17px; } .metrics div { display:grid; gap:2px; font-size:13px; } .metrics small { grid-column:1/-1; }
+ .pair,aside,.tools { grid-template-columns:1fr; gap:14px; } .section-title {margin:32px 0 15px;font-size:25px;}
+}
+@media(max-width:720px){nav{gap:12px;flex-wrap:wrap}}
+.subpage{width:min(calc(100% - 36px),1050px);margin:36px auto 72px}.subpage h1{font-size:clamp(28px,4vw,42px);margin:14px 0 26px}.subpage>.panel{margin-top:20px}.entry-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}.entry-links a{background:white;border-radius:14px;padding:24px;font-weight:600}.subpage .panel>a+a{margin-left:16px}
+.cta,.entry-links a,nav a{transition:transform .18s ease,box-shadow .18s ease}
+.cta:hover,.entry-links a:hover,nav a:hover{transform:translateY(-1px)}
+.cta:hover,.entry-links a:hover{box-shadow:0 4px 14px #193a2422}

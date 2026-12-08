@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="禾见农创 · 登录或注册账号，进入智慧农业园区平台">
+  <meta name="theme-color" content="#1e4d3a">
+  <title>禾见农创 · 登录 / 注册</title>
+  <link rel="stylesheet" href="./auth.css">
+  <script src="./auth.js" defer></script>
+  <script src="./fx.js?v=3" defer></script>
+</head>
+<body>
+  <noscript><p class="noscript-tip">需要在浏览器中启用 JavaScript 才能登录或注册。</p></noscript>
+  <a class="skip-link" href="#auth-card">跳到登录表单</a>
+
+  <header class="auth-header">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64" role="presentation" focusable="false">
+        <path d="M32 4 C 18 16 12 30 32 60 C 52 30 46 16 32 4 Z" fill="#a4b448"/>
+        <path d="M32 10 L32 56 M32 22 L24 28 M32 22 L40 28 M32 36 L23 43 M32 36 L41 43" stroke="#1e4d3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span>禾见农创</span>
+    </span>
+    <a class="back-link" href="./index.html">← 返回平台</a>
+  </header>
+
+  <main class="auth-stage">
+    <section class="brand-pane" aria-hidden="true">
+      <div class="brand-copy">
+        <svg class="brand-leaf" viewBox="0 0 64 64" role="presentation" focusable="false">
+          <path d="M32 4 C 18 16 12 30 32 60 C 52 30 46 16 32 4 Z" fill="#a4b448"/>
+          <path d="M32 10 L32 56 M32 22 L24 28 M32 22 L40 28 M32 36 L23 43 M32 36 L41 43 M32 48 L26 51 M32 48 L38 51" stroke="#1e4d3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+        <h1 class="brand-title">禾见农创</h1>
+        <p class="brand-slogan">从田垄到云端，看见每一寸土地的生长。</p>
+      </div>
+      <svg class="brand-furrows" viewBox="0 0 640 220" preserveAspectRatio="none" role="presentation" focusable="false">
+        <path class="furrow-1" d="M0 150 C 90 120 200 180 320 150 S 560 110 640 140" vector-effect="non-scaling-stroke"/>
+        <path class="furrow-2" d="M0 175 C 110 145 220 205 340 175 S 570 135 640 165" vector-effect="non-scaling-stroke"/>
+        <path class="furrow-3" d="M0 200 C 120 170 240 230 360 200 S 580 160 640 190" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </section>
+
+    <section class="form-pane">
+      <div class="auth-card" id="auth-card">
+        <form id="auth-login" class="auth-view" novalidate>
+          <h2 class="card-heading">欢迎回来</h2>
+          <p class="card-sub">登录您的账号，进入园区工作台</p>
+          <div class="field">
+            <label for="login-username">账号</label>
+            <input id="login-username" name="username" type="text" autocomplete="username">
+          </div>
+          <div class="field">
+            <label for="login-password">密码</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password">
+          </div>
+          <button id="login-submit" type="submit" class="submit-btn">登录</button>
+          <p class="switch-line">还没有账号？<button type="button" id="to-signup" class="link-btn">注册新账号 →</button></p>
+        </form>
+
+        <form id="auth-signup" class="auth-view" hidden novalidate>
+          <h2 class="card-heading">创建新账号</h2>
+          <p class="card-sub">注册后自动登录，开启您的数字农事</p>
+          <div class="field">
+            <label for="reg-username">账号</label>
+            <input id="reg-username" name="username" type="text" autocomplete="username">
+            <p class="field-hint">3～32 位字母、数字或下划线</p>
+          </div>
+          <div class="field">
+            <label for="reg-display">昵称<span class="optional">（可选）</span></label>
+            <input id="reg-display" name="displayName" type="text" autocomplete="nickname" maxlength="40">
+          </div>
+          <div class="field">
+            <label for="reg-password">密码</label>
+            <input id="reg-password" name="password" type="password" autocomplete="new-password">
+            <p class="field-hint">至少 6 位</p>
+          </div>
+          <div class="field">
+            <label for="reg-confirm">确认密码</label>
+            <input id="reg-confirm" name="confirm" type="password" autocomplete="new-password">
+          </div>
+          <button id="reg-submit" type="submit" class="submit-btn">注册</button>
+          <p class="switch-line">已有账号？<button type="button" id="to-signin" class="link-btn">返回登录 →</button></p>
+        </form>
+
+        <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
