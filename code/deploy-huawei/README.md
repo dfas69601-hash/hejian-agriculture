@@ -14,7 +14,11 @@
   - `flexus-backend-src-20261209-v2.tgz`，SHA-256 `63B61977ABD3AEB7810BB56602043178285F72EAA2C011FE72BD90F3513B5CE8`
 - 最新前端已于 2026-12-09 发布：公网 `/demo/`、`/demo/production.html`、`/demo/supply.html` 和 `/demo/farming.js` 均返回 HTTP 200，首页包含两个新入口。
 - 浏览器实测：首页、农事天气页和助农产销页均可渲染，无 JavaScript 异常；未登录访问业务接口按预期返回 401。
-- 后端源码已复制到 `hejian-backend:/app/src/`，但 `docker restart hejian-backend` 被容器的只读根文件系统拒绝；运行中的后端仍是旧进程。因此新增 `/api/farming/*` 的线上行为尚未验收，必须重建镜像或修改容器部署配置后重试。
+- 后端已通过重建镜像解决只读根文件系统限制：基于原镜像构建
+  `hejian-backend:20261209`，复用 `hejian-data` 数据卷、环境配置和
+  `hejian-net` 网络启动新容器，状态为 `running/healthy`。
+- 公网 `/api/farming/overview`、`/api/farming/live-weather` 和
+  `/api/farming/pricing` 均返回 HTTP 200，新增后端运行态已完成验收。
 - `scripts/deploy-to-flexus.ps1` 原先错误地查找 Docker Caddy 容器；现已改为直接更新宿主机 `/srv/hejian`，并保留后端容器同步步骤。
 
 - 云主机：华为云 Flexus L，华北-北京四，Ubuntu 24.04 Server 64-bit，2 核 2 GB。实例通过 EIP 对外提供服务；Node.js 后端以 Docker Compose 运行，Caddy 运行在宿主机并提供 HTTPS 与反向代理。
@@ -36,7 +40,11 @@
 - `2026-12-08_公网平台首页_脱敏.png`
 - `2026-12-08_公网链路验收记录_脱敏.png`
 
-CodeArts 真实调用、官方 `auto-deploy` Skill 云端部署、Flexus L、Docker Compose 后端、宿主机 Caddy HTTPS、公网登录、Redis 缓存和真实 AI 问答已经通过 12 月 8 日版本实测。12 月 9 日新增前端已经上线；新增后端需要重新构建镜像后验收。同时仍需 RDS 接入、团队合照与最终开源材料核验。
+CodeArts 真实调用、官方 `auto-deploy` Skill 云端部署、Flexus L、Docker Compose
+后端、宿主机 Caddy HTTPS、公网登录、Redis 缓存和真实 AI 问答已经通过 12 月 8 日版本实测。
+12 月 9 日新增前端和 `farming-ops` 后端均已上线并通过公网接口验收；该日后端镜像重建由
+CloudShell 执行，不表述为官方 `auto-deploy` Skill 的产出。同时仍需 RDS 接入、
+团队合照与最终开源材料核验。
 
 ## 当前部署决策（2026-12-04）
 
@@ -78,10 +86,13 @@ ECS 计划采用 Ubuntu 24.04，使用发行版维护的 redis-server 软件包�
 ## 赛事图片逐项验收门槛（未全部通过）
 
 - 应用领域：农业行业应用符合图片中不限场景的范围。
-- 云上可视化Demo：公网 HTTPS、登录、业务查询和真实 AI 问答已通过 12 月 8 日版本验收；12 月 9 日新增前端页面已返回 HTTP 200，后端新模块仍需重建镜像验收。
+- 云上可视化Demo：公网 HTTPS、登录、业务查询和真实 AI 问答已通过；12 月 9 日新增前端页面、
+  后端镜像与 `/api/farming/*` 接口均已完成公网验收。
 - CodeArts必选工具：安装、登录或DSH插件连接仅是准备，不能代替该项目的需求理解、代码生成、构建、修复和上线记录。现有记录需逐项核验，不能将Codex代写内容标为CodeArts产出。
 - 已有智能体与Skills开通云服务：本地MySQL/Redis测试不是华为云RDS/DCS开通证明；保存真实云资源创建和Skill执行结果，失败也应如实记录。自建Redis不等于托管DCS，图片未明确是否两种托管产品都必用，不能自行承诺过审。
-- 已有智能体与Skills部署应用：官方 `auto-deploy` Skill 已完成 12 月 8 日版本的云端部署并留存日志、远端哈希和公网验收。该 Skill 记录不覆盖 12 月 9 日新增代码。
+- 已有智能体与Skills部署应用：官方 `auto-deploy` Skill 已完成 12 月 8 日版本的云端部署并
+  留存日志、远端哈希和公网验收。12 月 9 日代码另经 CloudShell 重建镜像上线并通过公网接口
+  验收，不将该次操作冒充为 `auto-deploy` Skill 的产出。
 - 开源：后端、公网 Demo 和部署验证代码已公开到 <https://github.com/dfas69601-hash/hejian-agriculture>，自有代码采用 Apache-2.0，第三方内容保留原许可。Android、HarmonyOS、三维大屏和 Python AI 服务尚未全部发布，因此该仓库不代表完整作品交付。
 - 双端同步不是图片明确的强制项。若作品材料宣称双端同步，则须补齐实现和双真机交叉读写证据，否则应标注为独立客户端及部分接口接入。
 

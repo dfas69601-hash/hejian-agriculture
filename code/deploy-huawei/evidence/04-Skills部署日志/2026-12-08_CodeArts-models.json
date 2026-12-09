@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 6,
+  "version": "1.4.17",
+  "discovered": true,
+  "accounts": [
+    {
+      "accountId": "01a236683ce27dc8acf686662393164b",
+      "label": "",
+      "ok": true,
+      "sources": [
+        "builtin",
+        "agent"
+      ],
+      "modelCount": 9,
+      "errors": [
+        {
+          "source": "benefit",
+          "message": "gateway/config error_code=4000 invalid channel, group not found"
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "deepseek-v4.1-flash-1017",
+      "name": "DeepSeek-V4.1-Flash-1017",
+      "contextWindow": 1048576,
+      "maxTokens": 65536,
+      "supportsImages": true,
+      "benefit": false
+    },
+    {
+      "id": "GLM-5.2",
+      "name": "GLM-5.2",
+      "contextWindow": 202752,
+      "maxTokens": 65536,
+      "supportsImages": true,
+      "benefit": false
+    },
+    {
+      "id": "glm-5.2-sft-harmony",
+      "name": "GLM-5.2-ArkTS-SPARK",
+      "contextWindow": 202752,
+      "maxTokens": 65535,
+      "supportsImages": false,
+      "benefit": false
+    },
+    {
+      "id": "glm-5.3",
+      "name": "GLM-5.3",
+      "contextWindow": 1048576,
+      "maxTokens": 65536,
+      "supportsImages": false,
+      "benefit": false
+    },
+    {
+      "id": "glm-5.3-flash",
+      "name": "GLM-5.3-Flash",
+      "contextWindow": 1048576,
+      "maxTokens": 65536,
+      "supportsImages": true,
+      "benefit": false
+    },
+    {
+      "id": "kimi-k3",
+      "name": "Kimi-K3",
+      "contextWindow": 1048576,
+      "maxTokens": 65536,
+      "supportsImages": true,
+      "benefit": false
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "name": "Kimi-K3.1-Pro",
+      "contextWindow": 1048576,
+      "maxTokens": 65536,
+      "supportsImages": true,
+      "benefit": false
+    },
+    {
+      "id": "openpangu-2.1-pro",
+      "name": "OpenPangu-2.1-Pro",
+      "contextWindow": 524288,
+      "maxTokens": 65535,
+      "supportsImages": false,
+      "benefit": false
+    },
+    {
+      "id": "speed",
+      "name": "智速模式",
+      "contextWindow": 1048576,
+      "maxTokens": 65536,
+      "supportsImages": false,
+      "benefit": false
+    }
+  ]
+}

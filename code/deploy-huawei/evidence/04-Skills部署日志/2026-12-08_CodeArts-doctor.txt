@@ -1,0 +1,7 @@
+dsh-codearts 1.4.17  (node v24.22.3, win32 x64)
+accounts: C:\Users\Lenovo\.dsh\.codearts-accounts.json
+  file exists : yes (2697 bytes)
+  accounts    : 1
+    - hw062825059099631  (expires 2026-12-08T11:29:27.006Z)
+  signable    : yes (AK/SK present)
+no issues found

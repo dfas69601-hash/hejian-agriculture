@@ -1,0 +1,27 @@
+{
+  "status": "success",
+  "execution_actor": "DeepSeek Harness Headless",
+  "provider": "codearts",
+  "model": "deepseek-v4.1-flash-1017",
+  "plugin_version": "dsh-codearts 1.4.17",
+  "skill": "auto-deploy",
+  "execution_mode": "existing-flexus",
+  "session_id": "session-25734476-c0d9-4c08-a442-3e631c259205",
+  "deployed_at": "2026-12-08T14:33:58Z",
+  "package": "D:\\ict\\outputs\\cloud\\flexus-site-skills-auto-20261208T143358Z.tgz",
+  "package_sha256": "318B22E3525402CF030BAAE9B7114122C0081E6118714E7D31ACE0E03869E3E5",
+  "remote_backup": "/root/skills-auto-backup-20261208",
+  "remote_site": "/srv/hejian",
+  "public_checks": {
+    "manifest_status": 200,
+    "page_status": 200,
+    "asset_version": "fx.js?v=3",
+    "health_ok": true,
+    "cache": "connected"
+  },
+  "sandbox_verifier": {
+    "status": "not_completed",
+    "reason": "Windows Schannel SEC_E_NO_CREDENTIALS in CodeArts sandbox",
+    "independent_external_verification": "passed"
+  }
+}

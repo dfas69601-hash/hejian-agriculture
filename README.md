@@ -280,4 +280,9 @@ python -m pytest tests
 
 12 月 8 日版本已完成登录、缓存 `miss → hit`、12 个地块查询、真实 AI 问答和官方 `auto-deploy` Skill 部署验收。12 月 9 日又完成“农事与天气”“助农与产销”页面及后端 `farming-ops` 模块，新增天气、动态定价、订单、库存、溯源和助农分账流程，后端测试 19/19 通过。
 
-最新前端已发布：线上 `/demo/`、`production.html`、`supply.html` 和 `farming.js` 均返回 HTTP 200，首页包含两个新入口。后端新源码复制时遇到容器只读根文件系统，运行中的后端没有重启，新增 `/api/farming/*` 的线上行为仍需重新构建镜像后验收。业务数据库仍为 SQLite，华为云 RDS、团队合照和双真机同步仍待补充。
+最新前后端均已完成公网验收：线上 `/demo/`、`production.html`、`supply.html` 和
+`farming.js` 返回 HTTP 200；后端基于原镜像重建为
+`hejian-backend:20261209`，容器为 `running/healthy`，`/api/farming/overview`、
+`live-weather` 和 `pricing` 均返回 HTTP 200。验收记录见
+`code/deploy-huawei/evidence/08-Flexus部署验收/2026-12-09_后端重建与公网接口验收.md`。
+业务数据库仍为 SQLite，华为云 RDS、团队合照和双真机同步仍待补充。

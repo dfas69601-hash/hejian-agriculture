@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 6,
+  "version": "1.4.17",
+  "today": {
+    "requests": 84,
+    "promptTokens": 4815016,
+    "completionTokens": 45025,
+    "totalTokens": 4860041,
+    "cachedTokens": 4663808,
+    "reasoningTokens": 21379
+  },
+  "allTime": {
+    "requests": 84,
+    "promptTokens": 4815016,
+    "completionTokens": 45025,
+    "totalTokens": 4860041,
+    "cachedTokens": 4663808,
+    "reasoningTokens": 21379
+  },
+  "byModelToday": [
+    {
+      "id": "deepseek-v4.1-flash-1017",
+      "totals": {
+        "requests": 84,
+        "promptTokens": 4815016,
+        "completionTokens": 45025,
+        "totalTokens": 4860041,
+        "cachedTokens": 4663808,
+        "reasoningTokens": 21379
+      }
+    }
+  ],
+  "byAccountToday": {
+    "01a236683ce27dc8acf686662393164b": {
+      "requests": 84,
+      "promptTokens": 4815016,
+      "completionTokens": 45025,
+      "totalTokens": 4860041,
+      "cachedTokens": 4663808,
+      "reasoningTokens": 21379
+    }
+  },
+  "days": 1
+}

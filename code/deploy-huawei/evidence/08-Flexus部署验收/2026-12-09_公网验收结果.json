@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-09T10:10:42Z",
+  "checked_at": "2026-12-09T10:28:36Z",
   "environment": "Huawei Cloud Flexus L, cn-north-4",
   "frontend": {
     "index": {
@@ -27,8 +27,37 @@
     "ok": true,
     "service": "agri-warehouse-backend",
     "cache": "connected",
-    "new_module_runtime": "not_verified",
-    "blocker": "container rootfs is marked read-only when restarting hejian-backend"
+    "new_module_runtime": "verified",
+    "image": "hejian-backend:20261209",
+    "image_id": "sha256:7d6f717d6aaa9b4b8397bf20485e5a2f16d335e643c7f8abf88c72a69b907ee1",
+    "container_status": "running",
+    "container_health": "healthy",
+    "started_at": "2026-12-09T10:27:28.659614255Z"
+  },
+  "farming_api": {
+    "overview": {
+      "status": 200,
+      "quality_batches": 8,
+      "fert_pesticide_logs": 7,
+      "upstream_partners": 5,
+      "downstream_orders": 6
+    },
+    "live_weather": {
+      "status": 200,
+      "source": "open-meteo-live",
+      "observed_at": "2026-12-09 18:15",
+      "temperature_c": -10.2,
+      "humidity_percent": 65,
+      "wind": "东北风 3级 (3.6m/s)",
+      "forecast_days": 7
+    },
+    "pricing": {
+      "status": 200,
+      "crop": "番茄",
+      "quantity_kg": 1000,
+      "unit_price_per_kg": 5.76,
+      "farmer_net_profit_yuan": 2337.5
+    }
   },
   "expected_unauthenticated_api_status": 401
 }
