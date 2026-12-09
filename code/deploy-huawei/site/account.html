@@ -1,1 +1,69 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>账号中心 · 禾见农创</title><link href="./portal.css?v=fx3" rel="stylesheet"/></head><body><header><div class="nav-inner"><a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a><nav aria-label="主要导航"><a href="overview.html">园区概览</a><a href="resources.html">文献与消息</a><a href="chat.html">农技问答</a><a href="/">三维大屏 ↗</a></nav><a class="account-link" href="account.html">账号中心</a><a href="auth.html#signup" id="nav-register">注册</a></div></header><main class="subpage"><a class="back-home" href="index.html">← 平台首页</a><h1>账号中心</h1><div class="pair"><section class="panel" id="account"><h2 id="account-title">账号</h2><div class="rule"></div><a href="auth.html" id="to-auth">登录 / 注册 →</a><button hidden="" id="logout">退出账号</button><output id="auth"></output></section><section class="panel dark"><h2>云服务状态</h2><div class="rule"></div><dl><dt>后端服务</dt><dd id="backend">待检测</dd><dt>Redis 缓存</dt><dd id="redis">待检测</dd><dt>AI 问答</dt><dd id="ai">待验证</dd></dl><button id="health">检测服务</button><output id="status"></output></section></div></main><script src="./atlas.js?v=pages2"></script><script src="./fx.js?v=3" defer></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>账号中心 · 禾见农创</title>
+  <link href="./portal.css?v=fx7" rel="stylesheet"/>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a>
+      <nav aria-label="主要导航">
+        <a href="overview.html">园区概览</a>
+        <a href="production.html">农事与天气</a>
+        <a href="supply.html">助农与产销</a>
+        <a href="resources.html">文献与消息</a>
+        <a href="chat.html">农技问答</a>
+        <a href="/">三维大屏 ↗</a>
+      </nav>
+      <a class="account-link" href="account.html">账号中心</a>
+      <a href="auth.html#signup" id="nav-register">注册</a>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <a class="back-home" href="index.html">← 平台首页</a>
+    <div class="page-head">
+      <div>
+        <h1>账号中心</h1>
+        <p class="page-sub">管理园区云端会话凭证，并一键检测后端、Redis 缓存与 AI 模型连通状态</p>
+      </div>
+    </div>
+
+    <div class="pair">
+      <section class="panel" id="account">
+        <h2 id="account-title">👨‍🌾 园区成员身份</h2>
+        <div class="profile-hero">
+          <div aria-hidden="true" class="profile-avatar">🌱</div>
+          <div>
+            <strong id="profile-name" style="font-size:17px;color:#123d2d">未登录访客</strong>
+            <p style="margin:2px 0 0;font-size:13.5px">登录后可跨页面访问地块健康概览、AI 农技问答与文献下载</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <a class="cta" href="auth.html" id="to-auth">登录 / 注册账号 →</a>
+          <button hidden="" id="logout" type="button">退出当前账号</button>
+        </div>
+        <output id="auth" style="color:#11704e;font-weight:600"></output>
+      </section>
+
+      <section class="panel dark">
+        <h2>☁️ 云服务连通性自检 <span class="card-badge">验收诊断</span></h2>
+        <small>实时核验 HTTPS 网关反代、Node 后端服务、ECS Redis 缓存与 AI 农技问答状态</small>
+        <dl>
+          <dt>🖥️ 后端业务服务</dt><dd id="backend">待检测</dd>
+          <dt>⚡ Redis 缓存连接</dt><dd id="redis">待检测</dd>
+          <dt>🤖 AI 农技问答链路</dt><dd id="ai">待验证</dd>
+        </dl>
+        <button id="health" type="button">立即检测云服务</button>
+        <output id="status"></output>
+      </section>
+    </div>
+  </main>
+
+  <script src="./atlas.js?v=pages3"></script>
+  <script defer src="./fx.js?v=3"></script>
+</body>
+</html>

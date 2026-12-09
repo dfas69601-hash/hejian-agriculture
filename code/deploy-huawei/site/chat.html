@@ -1,1 +1,121 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>AI 农技问答 · 禾见农创</title><link href="./portal.css?v=fx3" rel="stylesheet"/></head><body><header><div class="nav-inner"><a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a><nav aria-label="主要导航"><a href="overview.html">园区概览</a><a href="resources.html">文献与消息</a><a href="chat.html">农技问答</a><a href="/">三维大屏 ↗</a></nav><a class="account-link" href="account.html">账号中心</a><a href="auth.html#signup" id="nav-register">注册</a></div></header><main class="subpage"><a class="back-home" href="index.html">← 平台首页</a><h1>AI 农技问答</h1><a id="page-login" href="auth.html?next=chat">登录后使用农技问答 →</a><section class="panel" id="chat"><form id="questionForm"><div class="fields"><label>地块<input id="plot" value="G03"/></label><label>作物<input id="crop" value="番茄"/></label><label>生长期<input id="stage" value="结果期"/></label></div><label>问题<textarea id="question" required="">叶片发黄应如何排查？</textarea></label><button id="ask">提交问题 →</button></form><output id="answer"></output></section></main><script src="./atlas.js?v=pages2"></script><script src="./fx.js?v=3" defer></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>AI 农技问答 · 禾见农创</title>
+  <link href="./portal.css?v=fx7" rel="stylesheet"/>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a>
+      <nav aria-label="主要导航">
+        <a href="overview.html">园区概览</a>
+        <a href="production.html">农事与天气</a>
+        <a href="supply.html">助农与产销</a>
+        <a href="resources.html">文献与消息</a>
+        <a class="active" href="chat.html">农技问答</a>
+        <a href="/">三维大屏 ↗</a>
+      </nav>
+      <a class="account-link" href="account.html">账号中心</a>
+      <a href="auth.html#signup" id="nav-register">注册</a>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <a class="back-home" href="index.html">← 平台首页</a>
+    <div class="page-head">
+      <div>
+        <h1>AI 农技问答</h1>
+        <p class="page-sub">联动园区棚田环境与农技知识库，提供症状排查与水肥管理建议</p>
+      </div>
+    </div>
+
+    <div class="login-banner" id="page-login">
+      <span>当前为示例对话预览模式，登录账号后即可调用云端 AI 农技模型进行实时多轮提问。</span>
+      <a class="btn-soft" href="auth.html?next=chat">立即登录 →</a>
+    </div>
+
+    <!-- 顶部亲和问候卡片（参考图同款：嫩芽水印 + 园区作物快捷胶囊） -->
+    <section aria-label="农技咨询引导" class="chat-welcome-card">
+      <svg aria-hidden="true" class="sprout-deco" fill="none" viewBox="0 0 96 96">
+        <path d="M48 84V40" stroke="#14745a" stroke-linecap="round" stroke-width="6"/>
+        <path d="M48 52C28 52 16 38 18 20C36 18 48 30 48 52Z" fill="#2d9a69"/>
+        <path d="M48 44C48 25 61 13 79 15C80 33 67 45 48 44Z" fill="#5dbb82"/>
+      </svg>
+      <h2>你好，今天想了解什么作物问题？</h2>
+      <p>描述作物名称、生长阶段、症状部位和发生时间，AI 将结合园区地块数据为你给出诊断思路与田间管理建议。</p>
+      <div aria-label="园区作物快捷选择" class="crop-pills" id="crop-pills">
+        <button class="crop-pill is-active" data-crop="番茄" data-plot="G03" data-stage="结果期" type="button">🍅 番茄 <small>G01-G04</small></button>
+        <button class="crop-pill" data-crop="黄瓜" data-plot="G05" data-stage="盛瓜期" type="button">🥒 黄瓜 <small>G05-G06</small></button>
+        <button class="crop-pill" data-crop="甜椒" data-plot="G08" data-stage="结果期" type="button">🫑 甜椒 <small>G07-G08</small></button>
+        <button class="crop-pill" data-crop="生菜" data-plot="F01" data-stage="莲座期" type="button">🥬 生菜 <small>F01-F02</small></button>
+        <button class="crop-pill" data-crop="甜玉米" data-plot="F03" data-stage="拔节抽穗期" type="button">🌽 甜玉米 <small>F03-F04</small></button>
+      </div>
+    </section>
+
+    <!-- 亲和力多轮对话气泡框 -->
+    <section aria-label="智能对话区" class="chat-dialog-shell" id="chat">
+      <div class="chat-dialog-head">
+        <div class="chat-agent-status">
+          <span class="status-dot"></span>
+          <span>禾见农创 · 智能农技顾问</span>
+          <small id="chat-ctx-summary">当前上下文：G03 · 番茄 · 结果期</small>
+        </div>
+        <button class="chat-clear-btn" id="chat-reset" type="button">清空对话</button>
+      </div>
+
+      <div aria-live="polite" class="chat-stream" id="chat-stream">
+        <div class="msg-row ai">
+          <div aria-hidden="true" class="msg-avatar">🤖</div>
+          <div class="msg-bubble">
+            <p>欢迎来到禾见农创智能咨询。你可以直接提问，例如「番茄叶片发黄是什么原因」，或点击下方常见问题快速开始。</p>
+            <div class="prompt-suggestions">
+              <button class="prompt-chip" data-crop="番茄" data-plot="G03" data-q="番茄结果期叶片发黄应如何排查？" data-stage="结果期" type="button">🍅 番茄叶片发黄排查</button>
+              <button class="prompt-chip" data-crop="番茄" data-plot="G01" data-q="番茄落花落果怎么处理？" data-stage="开花坐果期" type="button">🌼 番茄落花落果处理</button>
+              <button class="prompt-chip" data-crop="黄瓜" data-plot="G05" data-q="黄瓜棚内湿度偏高，如何预防霜霉病？" data-stage="盛瓜期" type="button">🥒 黄瓜霜霉病预防</button>
+              <button class="prompt-chip" data-crop="甜椒" data-plot="G08" data-q="甜椒水肥一体化营养液 EC 和 pH 怎么调控？" data-stage="结果期" type="button">💧 甜椒水肥 EC/pH 调控</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 默认亲和示例对话组（首次发送真实提问时可保留或继续往下追加） -->
+        <div class="msg-row user" data-sample="1">
+          <div aria-hidden="true" class="msg-avatar">👨‍🌾</div>
+          <div class="msg-bubble">
+            <div class="msg-context-tag">G03 · 番茄 · 开花坐果期</div>
+            <p>番茄落花落果怎么处理？</p>
+          </div>
+        </div>
+
+        <div class="msg-row ai" data-sample="1">
+          <div aria-hidden="true" class="msg-avatar">🤖</div>
+          <div class="msg-bubble">
+            <span class="msg-demo-tag">示例诊断参考</span>
+            <p><strong>可能原因：</strong>棚室昼夜温度过高或过低、花期授粉不良、植株氮肥偏多导致徒长、土壤水分剧烈波动。</p>
+            <p><strong>管理建议：</strong>① 白天棚温控制在 22–28℃，夜间 15–18℃；② 花期避免大水大肥，适度控氮；③ 及时疏花疏果并配合熊蜂或振动辅助授粉；④ 叶面注意补充硼钙与磷钾肥。</p>
+            <div class="msg-note">建议结合田间实拍照片与地块传感器读数进一步核实，本结果仅供参考，农事操作请以农技人员现场判断为准。</div>
+          </div>
+        </div>
+      </div>
+
+      <form class="chat-composer" id="questionForm">
+        <div aria-label="提问地块上下文" class="context-bar">
+          <label class="ctx-field"><span>📍 地块</span><input id="plot" placeholder="如 G03" value="G03"/></label>
+          <label class="ctx-field"><span>🌱 作物</span><input id="crop" placeholder="如 番茄" value="番茄"/></label>
+          <label class="ctx-field"><span>📅 生长期</span><input id="stage" placeholder="如 结果期" value="结果期"/></label>
+        </div>
+        <div class="composer-row">
+          <textarea id="question" placeholder="输入你想咨询的作物症状或田间管理问题（按 Enter 发送，Shift+Enter 换行）…" required="" rows="2">叶片发黄应如何排查？</textarea>
+          <button class="composer-send" id="ask" type="submit">发送提问 →</button>
+        </div>
+        <output class="sr-output" id="answer"></output>
+      </form>
+    </section>
+  </main>
+
+  <script src="./atlas.js?v=pages3"></script>
+  <script defer src="./fx.js?v=3"></script>
+</body>
+</html>

@@ -1,1 +1,184 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>农业 AI 云端平台 · 禾见农创</title><link href="./portal.css?v=fx3" rel="stylesheet"/></head><body><header><div class="nav-inner"><a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a><nav aria-label="主要导航"><a href="overview.html">园区概览</a><a href="resources.html">文献与消息</a><a href="chat.html">农技问答</a><a href="/">三维大屏 ↗</a></nav><a class="account-link" href="account.html">账号中心</a><a href="auth.html#signup" id="nav-register">注册</a></div></header><main><section class="hero"><div class="hero-bg" data-speed="0.22"></div><div class="hero-mid" data-speed="0.12"></div><div class="hero-inner" data-speed="0.05"><h1>农业 AI <span>云端平台</span></h1><p>查看园区长势，结合地块数据咨询 AI 农技助手。</p><a class="cta" href="overview.html">查看园区概览 →</a><a class="secondary" href="/">进入三维大屏 ↗</a></div></section><div class="content"><section aria-label="演示指标" class="metrics"><div><b>12</b>监测地块</div><div><b>96%</b>作物健康度</div><div><b>42%</b>土壤湿度</div><small>演示数据</small></section><h2 class="section-title">园区服务</h2><div class="entry-links"><a href="overview.html">园区概览 →</a><a href="resources.html">文献与消息 →</a><a href="chat.html">AI 农技问答 →</a></div></div></main><script>const legacyPages={insights:"overview.html",resources:"resources.html",chat:"chat.html",account:"account.html",signup:"auth.html#signup"}; function redirectLegacy(){ const legacy=legacyPages[location.hash.slice(1)]; if(typeof legacy==="string") location.replace(legacy); } window.addEventListener("hashchange",redirectLegacy); redirectLegacy();</script><script src="./atlas.js?v=pages2"></script><script src="./fx.js?v=3" defer></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>农业 AI 云端平台 · 禾见农创</title>
+  <link href="./portal.css?v=fx7" rel="stylesheet"/>
+</head>
+<body class="home-page">
+  <header class="home-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><i aria-hidden="true"></i>农业 AI 云端平台</a>
+      <nav aria-label="主要导航" class="home-nav">
+        <a class="is-current" href="index.html">首页</a>
+        <a href="chat.html">农技问答</a>
+        <a href="overview.html">园区概览</a>
+        <a href="production.html">农事与天气</a>
+        <a href="supply.html">助农与产销</a>
+        <a href="resources.html">文献与消息</a>
+        <a href="/">三维大屏 ↗</a>
+      </nav>
+      <a class="account-link" href="account.html">账号中心</a>
+      <a href="auth.html#signup" id="nav-register">注册</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero home-hero">
+      <div class="hero-bg" data-speed="0.20"></div>
+      <div class="hero-mid" data-speed="0.10"></div>
+
+      <!-- 植保巡检无人机动态巡航层（保留右侧原梯田温室背景，执行跨空巡检扫描 + 自动雾化喷灌） -->
+      <div aria-hidden="true" class="hero-drone-stage" id="hero-drone-stage">
+        <canvas class="hero-drone-canvas" id="hero-drone-canvas"></canvas>
+        <div class="hero-drone" id="hero-drone">
+          <div class="drone-tag" id="drone-tag"><span class="drone-led"></span><span id="drone-status-text">巡检喷灌 · 梯田区</span></div>
+          <svg class="drone-svg" fill="none" viewBox="0 0 180 84">
+            <defs>
+              <linearGradient id="droneBody" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#4b5a56"/>
+                <stop offset="55%" stop-color="#283330"/>
+                <stop offset="100%" stop-color="#151e1c"/>
+              </linearGradient>
+              <linearGradient id="droneTank" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#e3fbf2"/>
+                <stop offset="100%" stop-color="#64cfa9"/>
+              </linearGradient>
+              <linearGradient id="sprayCone" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#9cf0d6" stop-opacity="0.58"/>
+                <stop offset="55%" stop-color="#c9f7e8" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <polygon class="drone-cone" fill="url(#sprayCone)" points="46,43 20,84 70,84"/>
+            <polygon class="drone-cone drone-cone-r" fill="url(#sprayCone)" points="134,43 110,84 160,84"/>
+            <ellipse class="rotor-blur" cx="27" cy="19" fill="#23332e" fill-opacity="0.28" rx="24" ry="4.5"/>
+            <ellipse class="rotor-blur" cx="55" cy="24" fill="#23332e" fill-opacity="0.20" rx="18" ry="3.5"/>
+            <ellipse class="rotor-blur" cx="125" cy="24" fill="#23332e" fill-opacity="0.20" rx="18" ry="3.5"/>
+            <ellipse class="rotor-blur" cx="153" cy="19" fill="#23332e" fill-opacity="0.28" rx="24" ry="4.5"/>
+            <line class="rotor-blade" stroke="#1b2724" stroke-linecap="round" stroke-width="2.4" x1="5" x2="49" y1="19" y2="19"/>
+            <line class="rotor-blade alt" stroke="#2c3d38" stroke-linecap="round" stroke-width="1.9" x1="38" x2="72" y1="24" y2="24"/>
+            <line class="rotor-blade alt" stroke="#2c3d38" stroke-linecap="round" stroke-width="1.9" x1="108" x2="142" y1="24" y2="24"/>
+            <line class="rotor-blade" stroke="#1b2724" stroke-linecap="round" stroke-width="2.4" x1="131" x2="175" y1="19" y2="19"/>
+            <path d="M27 22 L68 29 M153 22 L112 29 M55 26 L73 30 M125 26 L107 30" stroke="#293633" stroke-linecap="round" stroke-width="3.5"/>
+            <path d="M46 31 V42 M134 31 V42 M46 39 H134" stroke="#3b4c48" stroke-linecap="round" stroke-width="1.9"/>
+            <circle cx="46" cy="43" fill="#46d4a2" r="2.6"/>
+            <circle cx="134" cy="43" fill="#46d4a2" r="2.6"/>
+            <rect fill="#1e2826" height="7" rx="2" width="7" x="23.5" y="18"/>
+            <rect fill="#293633" height="6" rx="2" width="6" x="52" y="23"/>
+            <rect fill="#293633" height="6" rx="2" width="6" x="122" y="23"/>
+            <rect fill="#1e2826" height="7" rx="2" width="7" x="149.5" y="18"/>
+            <path d="M73 37 L66 53 M107 37 L114 53 M59 53 H74 M106 53 H121" stroke="#25312e" stroke-linecap="round" stroke-width="2.6"/>
+            <path d="M66 28 C68 21, 112 21, 114 28 L110 38 C108 41, 72 41, 70 38 Z" fill="url(#droneBody)"/>
+            <rect fill="url(#droneTank)" height="7" opacity="0.95" rx="3.5" width="24" x="78" y="30"/>
+            <circle cx="90" cy="43" fill="#16201e" r="5.2"/>
+            <circle cx="90" cy="43" fill="#5ff0be" r="2.2"/>
+            <circle cx="72" cy="29" fill="#3ff2aa" r="2.1"/>
+            <circle cx="108" cy="29" fill="#3ff2aa" r="2.1"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hero-inner home-hero-inner" data-speed="0.04">
+        <h1>农业 AI 智能咨询</h1>
+        <p class="home-hero-sub">输入作物问题，获取诊断建议、田间管理方案与水肥调控参考</p>
+
+        <form action="chat.html" class="hero-search-bar" id="hero-ask-form" method="get">
+          <svg aria-hidden="true" class="hero-search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20L16.4 16.4" stroke-linecap="round"/>
+          </svg>
+          <input aria-label="输入作物名称、症状或问题" id="hero-q" name="q" placeholder="请输入作物名称、症状或问题" type="text"/>
+          <button class="hero-search-btn" type="submit">立即咨询</button>
+        </form>
+
+        <div aria-label="常见问题快捷提问" class="hero-topic-pills">
+          <a class="hero-topic-pill" href="chat.html?plot=G03&amp;crop=%E7%95%AA%E8%8C%84&amp;stage=%E7%BB%93%E6%9E%9C%E6%9C%9F&amp;q=%E7%95%AA%E8%8C%84%E5%8F%B6%E7%89%87%E5%8F%91%E9%BB%84%E5%BA%94%E5%A6%82%E4%BD%95%E6%8E%92%E6%9F%A5%EF%BC%9F">番茄叶片发黄</a>
+          <a class="hero-topic-pill" href="chat.html?plot=G01&amp;crop=%E7%95%AA%E8%8C%84&amp;stage=%E5%BC%80%E8%8A%B1%E5%9D%90%E6%9E%9C%E6%9C%9F&amp;q=%E7%95%AA%E8%8C%84%E8%90%BD%E8%8A%B1%E8%90%BD%E6%9E%9C%E6%80%8E%E4%B9%88%E5%A4%84%E7%90%86%EF%BC%9F">番茄落花落果</a>
+          <a class="hero-topic-pill" href="chat.html?plot=G05&amp;crop=%E9%BB%84%E7%93%9C&amp;stage=%E7%9B%9B%E7%93%9C%E6%9C%9F&amp;q=%E9%BB%84%E7%93%9C%E5%8F%B6%E7%89%87%E5%87%BA%E7%8E%B0%E6%96%91%E7%82%B9%E5%A6%82%E4%BD%95%E9%98%B2%E6%B2%BB%EF%BC%9F">黄瓜出现斑点</a>
+          <a class="hero-topic-pill" href="chat.html?plot=G08&amp;crop=%E7%94%9C%E6%A4%92&amp;stage=%E7%BB%93%E6%9E%9C%E6%9C%9F&amp;q=%E7%94%9C%E6%A4%92%E7%BB%93%E6%9E%9C%E6%9C%9F%E5%A6%82%E4%BD%95%E7%A7%91%E5%AD%A6%E6%96%BD%E8%82%A5%EF%BC%9F">棚室如何施肥</a>
+        </div>
+      </div>
+
+      <div aria-label="无人机巡检航点切换" class="hero-patrol-dots" id="hero-patrol-dots">
+        <button aria-label="巡检航点 1：前排稻田与生菜区" class="is-active" data-waypoint="0" title="巡检前排梯田区" type="button"></button>
+        <button aria-label="巡检航点 2：中坡梯田喷灌区" data-waypoint="1" title="巡检中坡喷灌区" type="button"></button>
+        <button aria-label="巡检航点 3：玻璃温室大棚区" data-waypoint="2" title="巡检玻璃温室区" type="button"></button>
+      </div>
+    </section>
+
+    <div class="home-body">
+      <section aria-label="核心功能入口" class="home-feature-grid">
+        <a class="home-feature-card" href="chat.html">
+          <div aria-hidden="true" class="home-feature-icon">
+            <svg fill="none" stroke="#16925c" stroke-width="2" viewBox="0 0 28 28">
+              <circle cx="14" cy="14" r="10"/>
+              <path d="M10.5 18L14 9.5L17.5 18M11.7 15.5H16.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="home-feature-copy">
+            <h3>AI 农技问答</h3>
+            <p>输入作物问题，结合地块上下文获取诊断建议、水肥配比与田间处置方案</p>
+          </div>
+        </a>
+
+        <a class="home-feature-card" href="overview.html">
+          <div aria-hidden="true" class="home-feature-icon">
+            <svg fill="none" stroke="#16925c" stroke-width="2" viewBox="0 0 28 28">
+              <path d="M14 22V12" stroke-linecap="round"/>
+              <path d="M14 15C9.5 15 7 11.8 7.5 7.5C11.8 7 14 9.8 14 15Z" stroke-linejoin="round"/>
+              <path d="M14 13C14 8.8 16.8 6.3 20.8 6.8C21 11 18.2 13.2 14 13Z" stroke-linejoin="round"/>
+              <circle cx="19.5" cy="18.5" r="3"/>
+            </svg>
+          </div>
+          <div class="home-feature-copy">
+            <h3>墒情与病害监测</h3>
+            <p>实时查看 12 个温室与露地地块长势曲线、土壤湿度卡片及异常风险提示</p>
+          </div>
+        </a>
+
+        <a class="home-feature-card" href="production.html">
+          <div aria-hidden="true" class="home-feature-icon">
+            <svg fill="none" stroke="#16925c" stroke-width="2" viewBox="0 0 28 28">
+              <rect height="18" rx="3.5" width="16" x="6" y="5"/>
+              <path d="M10 11.5L12.5 14L17.5 9.5M10 18H18" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="home-feature-copy">
+            <h3>田间管理与气象农事</h3>
+            <p>研判降雨降温对作物产量影响，规范水肥滴灌、植保打药与安全采收期</p>
+          </div>
+        </a>
+      </section>
+
+      <section aria-label="平台监测核心数据" class="home-stats-bar">
+        <div class="home-stat-col">
+          <span class="home-stat-label">近 7 日园区采收产量</span>
+          <strong class="home-stat-num">16.7 吨</strong>
+        </div>
+        <div class="home-stat-col">
+          <span class="home-stat-label">品质快检与作物健康度</span>
+          <strong class="home-stat-num">96% 优良</strong>
+        </div>
+        <div class="home-stat-col">
+          <span class="home-stat-label">联结助农与周产销额</span>
+          <strong class="home-stat-num">26户 · ¥64,450</strong>
+        </div>
+        <div class="home-stat-action" style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="home-3d-entry" href="supply.html">助农产销台账 →</a>
+          <a class="home-3d-entry" href="/">三维大屏 ↗</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const legacyPages={insights:"overview.html",resources:"resources.html",chat:"chat.html",account:"account.html",signup:"auth.html#signup"};
+    function redirectLegacy(){ const legacy=legacyPages[location.hash.slice(1)]; if(typeof legacy==="string") location.replace(legacy); }
+    window.addEventListener("hashchange",redirectLegacy); redirectLegacy();
+  </script>
+  <script src="./atlas.js?v=pages3"></script>
+  <script defer src="./fx.js?v=4"></script>
+</body>
+</html>

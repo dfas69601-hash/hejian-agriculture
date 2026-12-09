@@ -1,1 +1,61 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>文献与消息 · 禾见农创</title><link href="./portal.css?v=fx3" rel="stylesheet"/></head><body><header><div class="nav-inner"><a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a><nav aria-label="主要导航"><a href="overview.html">园区概览</a><a href="resources.html">文献与消息</a><a href="chat.html">农技问答</a><a href="/">三维大屏 ↗</a></nav><a class="account-link" href="account.html">账号中心</a><a href="auth.html#signup" id="nav-register">注册</a></div></header><main class="subpage"><a class="back-home" href="index.html">← 平台首页</a><h1>文献与消息</h1><a id="page-login" href="auth.html?next=resources">登录后使用文献下载 →</a><section class="panel" id="resources"><p>文献可下载 PDF，公告与资讯按类别展示。</p><div class="bulletins-head"><button id="bulletins-refresh">刷新</button><small id="bulletins-updated"></small></div><div id="bulletins"></div></section></main><script src="./atlas.js?v=pages2"></script><script src="./fx.js?v=3" defer></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>文献与消息 · 禾见农创</title>
+  <link href="./portal.css?v=fx7" rel="stylesheet"/>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a>
+      <nav aria-label="主要导航">
+        <a href="overview.html">园区概览</a>
+        <a href="production.html">农事与天气</a>
+        <a href="supply.html">助农与产销</a>
+        <a class="active" href="resources.html">文献与消息</a>
+        <a href="chat.html">农技问答</a>
+        <a href="/">三维大屏 ↗</a>
+      </nav>
+      <a class="account-link" href="account.html">账号中心</a>
+      <a href="auth.html#signup" id="nav-register">注册</a>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <a class="back-home" href="index.html">← 平台首页</a>
+    <div class="page-head">
+      <div>
+        <h1>文献与消息</h1>
+        <p class="page-sub">园区设施蔬菜病虫害防治手册 PDF 下载、农事调度公告与行业资讯</p>
+      </div>
+      <a class="btn-soft" href="chat.html">向 AI 咨询手册要点 →</a>
+    </div>
+
+    <div class="login-banner" id="page-login">
+      <span>登录云端账号后可同步最新农技文献库、园区通知并下载完整 PDF 防治规范。</span>
+      <a class="btn-soft" href="auth.html?next=resources">立即登录 →</a>
+    </div>
+
+    <section class="panel" id="resources">
+      <div class="plots-toolbar">
+        <div>
+          <h2>📚 园区知识库与通知中心</h2>
+          <small>按「农技文献 / 园区公告 / 农事资讯」分栏归档展示</small>
+        </div>
+        <div class="bulletins-head">
+          <small id="bulletins-updated"></small>
+          <button id="bulletins-refresh" type="button">刷新列表</button>
+        </div>
+      </div>
+      <div class="bulletin-groups" id="bulletins">
+        <div class="plots-empty">登录后点击「刷新列表」即可加载园区防治技术 PDF 文献、灌溉调度公告与农事资讯。</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./atlas.js?v=pages3"></script>
+  <script defer src="./fx.js?v=3"></script>
+</body>
+</html>

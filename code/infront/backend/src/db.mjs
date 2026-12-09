@@ -10,7 +10,9 @@
  */
 
 import crypto from 'node:crypto';
+import { buildDemoPdf, DEMO_PDF_FILE_NAME, ensureLiteratureFile } from './literature.mjs';
 import { db, dialect } from './db-driver.mjs';
+import { initFarmingOps } from './farming-ops.mjs';
 
 export { db, dialect };
 
@@ -248,6 +250,20 @@ const SCHEMA_EXTENSION = `
     FOREIGN KEY(diagnosis_id) REFERENCES ai_diagnoses(id)
   );
   CREATE INDEX IF NOT EXISTS idx_cmd_device_status ON hardware_commands(device_id, status);
+  CREATE TABLE IF NOT EXISTS bulletins (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    category    TEXT    NOT NULL CHECK(category IN ('literature','notice','news')),
+    title       TEXT    NOT NULL,
+    summary     TEXT    NOT NULL DEFAULT '',
+    file_name   TEXT    NOT NULL DEFAULT '',
+    mime_type   TEXT    NOT NULL DEFAULT '',
+    size_bytes  INTEGER NOT NULL DEFAULT 0,
+    created_by  INTEGER,
+    created_at  TEXT    NOT NULL,
+    updated_at  TEXT    NOT NULL,
+    FOREIGN KEY(created_by) REFERENCES users(id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_bulletins_updated ON bulletins(updated_at DESC);
 `;
 
 function now() {
@@ -353,6 +369,38 @@ async function initialize() {
     if (exists) continue;
     await insertSettlementAccount.run(owner.id, provider, accountName, accountMasked, status, now(), now());
   }
+
+  // 文献与消息种子：2 公告 + 2 资讯 + 1 演示文献。
+  // bulletins 表无唯一约束，与 settlement_accounts 相同：按 (category, title)
+  // 存在性判断保证幂等，避免重启后重复插入。
+  const seedBulletins = [
+    { category: 'notice', title: '平台上线公告', summary: '智慧农业助农仓平台正式上线，提供行情价格、地块档案与 AI 诊断等服务。' },
+    { category: 'notice', title: '系统维护通知', summary: '每周日凌晨 2:00-4:00 进行例行维护，期间服务可能短暂不可用。' },
+    { category: 'news', title: '番茄灰霉病预警', summary: '近期低温高湿，灰霉病易发，请及时通风降湿并检查果实与叶片。' },
+    { category: 'news', title: '大风降温农事提醒', summary: '未来三天有大风降温过程，请加固棚室、覆盖保温并适当减少浇水。' },
+  ];
+  const seedAdmin = await db.prepare('SELECT id FROM users WHERE username = ?').get('admin');
+  const bulletinExists = db.prepare('SELECT id FROM bulletins WHERE category = ? AND title = ?');
+  const insertBulletinStmt = db.prepare(
+    'INSERT INTO bulletins(category, title, summary, file_name, mime_type, size_bytes, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  );
+  for (const item of seedBulletins) {
+    if (await bulletinExists.get(item.category, item.title)) continue;
+    await insertBulletinStmt.run(item.category, item.title, item.summary, '', '', 0, seedAdmin?.id ?? null, now(), now());
+  }
+  const demoTitle = '番茄灰霉病防治手册';
+  if (!(await bulletinExists.get('literature', demoTitle))) {
+    // 演示 PDF 由 literature.mjs 用代码构造（最小合法 PDF），磁盘文件缺失时补写，
+    // 保证「库里有记录 ↔ 盘上有文件」两端各自幂等。
+    const demoPdf = buildDemoPdf();
+    ensureLiteratureFile(DEMO_PDF_FILE_NAME, demoPdf);
+    await insertBulletinStmt.run(
+      'literature', demoTitle, '用于演示文献下载流程的最小 PDF 文献，可重复下载。',
+      DEMO_PDF_FILE_NAME, 'application/pdf', demoPdf.length, seedAdmin?.id ?? null, now(), now()
+    );
+  }
+
+  await initFarmingOps();
 }
 
 await initialize();
@@ -388,4 +436,50 @@ export function currentTime() {
 
 export async function withTransaction(fn) {
   return db.transaction(fn);
+}
+// ============================================================
+// 文献与消息（bulletins）查询函数
+// ============================================================
+
+/** 列表按 updated_at 降序（同刻以 id DESC 保持稳定顺序） */
+export async function listBulletins() {
+  return db.prepare('SELECT * FROM bulletins ORDER BY updated_at DESC, id DESC').all();
+}
+
+export async function getBulletinById(id) {
+  return db.prepare('SELECT * FROM bulletins WHERE id = ?').get(id);
+}
+
+/** 全库最大 updated_at（前端「带更新」语义）；无条目时为 null */
+export async function getLatestBulletinUpdatedAt() {
+  const row = await db.prepare('SELECT MAX(updated_at) AS latest FROM bulletins').get();
+  return row?.latest ?? null;
+}
+
+export async function insertBulletin({ category, title, summary = '', fileName = '', mimeType = '', sizeBytes = 0, createdBy = null }) {
+  const timestamp = now();
+  const result = await db.prepare(
+    'INSERT INTO bulletins(category, title, summary, file_name, mime_type, size_bytes, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  ).run(category, title, summary, fileName, mimeType, sizeBytes, createdBy, timestamp, timestamp);
+  return { id: Number(result.lastInsertRowid), createdAt: timestamp, updatedAt: timestamp };
+}
+
+/** 更新标题/摘要；未提供的字段（undefined）不参与 SET，updated_at 统一刷新 */
+export async function updateBulletinText(id, { title, summary }, timestamp) {
+  const sets = [];
+  const params = [];
+  if (title !== undefined) { sets.push('title = ?'); params.push(title); }
+  if (summary !== undefined) { sets.push('summary = ?'); params.push(summary); }
+  params.push(timestamp, id);
+  await db.prepare(`UPDATE bulletins SET ${sets.join(', ')}, updated_at = ? WHERE id = ?`).run(...params);
+}
+
+/** 更新文献文件元数据（新版本覆盖），updated_at 一并刷新 */
+export async function updateBulletinFile(id, { fileName, mimeType, sizeBytes }, timestamp) {
+  await db.prepare('UPDATE bulletins SET file_name = ?, mime_type = ?, size_bytes = ?, updated_at = ? WHERE id = ?')
+    .run(fileName, mimeType, sizeBytes, timestamp, id);
+}
+
+export async function deleteBulletinById(id) {
+  await db.prepare('DELETE FROM bulletins WHERE id = ?').run(id);
 }

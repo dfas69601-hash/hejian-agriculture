@@ -1,0 +1,9 @@
+{
+  "skill": "auto-deploy",
+  "execution_mode": "existing-flexus",
+  "provider": "codearts",
+  "model": "deepseek-v4.1-flash-1017",
+  "deployed_at": "2026-12-08T14:33:58Z",
+  "public_demo": "https://123.249.20.89/demo/",
+  "asset_version": "fx.js?v=3"
+}

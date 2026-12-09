@@ -1,2 +1,111 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>园区概览 · 禾见农创</title><link href="./portal.css?v=fx3" rel="stylesheet"/></head><body><header><div class="nav-inner"><a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a><nav aria-label="主要导航"><a href="overview.html">园区概览</a><a href="resources.html">文献与消息</a><a href="chat.html">农技问答</a><a href="/">三维大屏 ↗</a></nav><a class="account-link" href="account.html">账号中心</a><a href="auth.html#signup" id="nav-register">注册</a></div></header><main class="subpage"><a class="back-home" href="index.html">← 平台首页</a><h1>园区概览</h1><a id="page-login" href="auth.html?next=overview">登录后使用地块查询 →</a><div class="pair"><section class="panel"><h2>作物生长趋势</h2><small>长势指数 · 演示数据</small><svg aria-label="演示长势指数从三月至六月上升" class="chart" role="img" viewbox="0 0 340 87"><path d="M6 18H334 M6 46H334 M6 74H334" stroke="#dcded0"></path><path d="M7 69L57 59 107 55 158 43 208 37 258 25 333 17" fill="none" stroke="#137460" stroke-width="3"></path></svg><div class="axis"><span>3 月</span><span>4 月</span><span>5 月</span><span>6 月</span></div></section>
-<section class="panel"><h2>AI 分析</h2><small>地块 G03 · 示例分析</small><h3>土壤湿度回落</h3><p>近 7 日从 46% 降至 42%，建议复查地块墒情。</p><a href="resources.html">文献与消息</a><a href="chat.html">向 AI 提问 ↗</a></section></div><section class="panel"><h2>园区地块</h2><button id="overview">加载园区概览</button><output id="plots"></output></section></main><script src="./atlas.js?v=pages2"></script><script src="./fx.js?v=3" defer></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>园区概览 · 禾见农创</title>
+  <link href="./portal.css?v=fx7" rel="stylesheet"/>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a>
+      <nav aria-label="主要导航">
+        <a class="active" href="overview.html">园区概览</a>
+        <a href="production.html">农事与天气</a>
+        <a href="supply.html">助农与产销</a>
+        <a href="resources.html">文献与消息</a>
+        <a href="chat.html">农技问答</a>
+        <a href="/">三维大屏 ↗</a>
+      </nav>
+      <a class="account-link" href="account.html">账号中心</a>
+      <a href="auth.html#signup" id="nav-register">注册</a>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <a class="back-home" href="index.html">← 平台首页</a>
+    <div class="page-head">
+      <div>
+        <h1>园区概览</h1>
+        <p class="page-sub">8 座智能温室大棚（G01–G08）与 4 块露地农田（F01–F04）长势与墒情总览</p>
+      </div>
+      <a class="btn-soft" href="/">打开三维数字孪生大屏 ↗</a>
+    </div>
+
+    <div class="login-banner" id="page-login">
+      <span>登录云端账号后可实时拉取 12 个地块健康数据，并验证 Redis 缓存加速（MISS → HIT）。</span>
+      <a class="btn-soft" href="auth.html?next=overview">登录后查询 →</a>
+    </div>
+
+    <div class="pair">
+      <section class="panel">
+        <h2>📈 作物生长趋势 <span class="card-badge">整体优良 · 96%</span></h2>
+        <small>园区综合长势指数 · 3 月—6 月监测曲线</small>
+        <svg aria-label="演示长势指数从三月至六月稳步上升" class="chart" role="img" viewBox="0 0 360 112">
+          <defs>
+            <linearGradient id="growthFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#178c62" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#178c62" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 22H348 M12 56H348 M12 90H348" stroke="#e3ece6" stroke-dasharray="4 4"/>
+          <path d="M16 84 L72 72 L128 65 L184 49 L240 41 L296 27 L344 19 L344 96 L16 96 Z" fill="url(#growthFill)"/>
+          <path d="M16 84 L72 72 L128 65 L184 49 L240 41 L296 27 L344 19" fill="none" stroke="#117a56" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/>
+          <g fill="#ffffff" stroke="#117a56" stroke-width="2.4">
+            <circle cx="16" cy="84" r="4"/>
+            <circle cx="128" cy="65" r="4"/>
+            <circle cx="240" cy="41" r="4"/>
+            <circle cx="344" cy="19" r="4.5"/>
+          </g>
+        </svg>
+        <div class="axis"><span>3 月（定植）</span><span>4 月（伸蔓）</span><span>5 月（盛花）</span><span>6 月（盛果）</span></div>
+      </section>
+
+      <section class="panel ai-brief-card">
+        <div>
+          <h2>🤖 AI 巡田简报 <span class="card-badge warn">墒情关注 · G03</span></h2>
+          <small>结合棚区 20cm 土壤传感器与农事计划自动生成</small>
+          <div class="ai-brief-bubble">
+            <div aria-hidden="true" style="font-size:22px;line-height:1">🌱</div>
+            <div style="flex:1">
+              <strong style="color:#0f583c">番茄棚 G03 土壤湿度小幅回落</strong>
+              <p style="margin:4px 0 0;font-size:14px;color:#3f594e">近 7 日耕作层含水率从 46% 降至 42%，低于同组番茄棚中位数，建议结合滴灌管路复查补水。</p>
+              <div class="moisture-compare">
+                <span>当前 42%</span>
+                <div class="moisture-bar"><i style="width:68%"></i></div>
+                <span>目标 46%~52%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="brief-actions">
+          <a class="cta" href="chat.html?plot=G03&amp;crop=%E7%95%AA%E8%8C%84&amp;stage=%E7%BB%93%E6%9E%9C%E6%9C%9F&amp;q=G03%E7%95%AA%E8%8C%84%E6%A3%9A%E5%9C%9F%E5%A3%A4%E6%B9%BF%E5%BA%A6%E4%BB%8E46%25%E9%99%8D%E8%87%B342%25%EF%BC%8C%E5%BA%94%E5%A6%82%E4%BD%95%E8%B0%83%E6%95%B4%E6%BB%B4%E7%81%8C%EF%BC%9F" style="padding:8px 16px;font-size:13.5px">向 AI 追问处置方案 →</a>
+          <a class="btn-soft" href="resources.html">查阅番茄防治手册</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="plots-toolbar">
+        <div>
+          <h2>🌿 园区监测地块（12 单元）</h2>
+          <small>支持连续点击验证云端 Redis 15 秒缓存（MISS 回源 → HIT 命中）</small>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="cache-pill" id="cache-badge">缓存状态：待查询</span>
+          <button id="overview" type="button">加载园区概览</button>
+        </div>
+      </div>
+
+      <div id="plots-cards">
+        <div class="plots-empty">点击右上角「加载园区概览」拉取 G01–G08 温室与 F01–F04 农田实时墒情卡片，任一地块均可一键发起 AI 农技咨询。</div>
+      </div>
+      <output class="sr-output" id="plots"></output>
+    </section>
+  </main>
+
+  <script src="./atlas.js?v=pages3"></script>
+  <script defer src="./fx.js?v=3"></script>
+</body>
+</html>

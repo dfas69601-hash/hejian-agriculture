@@ -4,6 +4,19 @@
 
 本节记录已经发生的部署结果，后续“12-04 决策”和更早段落中的“待部署”表述属于历史记录。
 
+### 2026-12-09 最新代码状态
+
+- 本地新增“农事与天气”“助农与产销”页面，以及 `farming-ops.mjs` 后端的天气、PHI 安全间隔期、动态定价、库存、采购订单、分仓溯源和助农分账能力。
+- 后端测试实际执行 `npm test`，共 19 项全部通过。
+- 新页面在本地静态服务中可正常渲染，浏览器测试未发现 JavaScript 运行错误。
+- 最新发布包：
+  - `flexus-demo-site-20261209.tgz`，SHA-256 `549278E560E23914B524AD8EC5D384D421CD602CAB398833E61C038A1CC3239B`
+  - `flexus-backend-src-20261209-v2.tgz`，SHA-256 `63B61977ABD3AEB7810BB56602043178285F72EAA2C011FE72BD90F3513B5CE8`
+- 最新前端已于 2026-12-09 发布：公网 `/demo/`、`/demo/production.html`、`/demo/supply.html` 和 `/demo/farming.js` 均返回 HTTP 200，首页包含两个新入口。
+- 浏览器实测：首页、农事天气页和助农产销页均可渲染，无 JavaScript 异常；未登录访问业务接口按预期返回 401。
+- 后端源码已复制到 `hejian-backend:/app/src/`，但 `docker restart hejian-backend` 被容器的只读根文件系统拒绝；运行中的后端仍是旧进程。因此新增 `/api/farming/*` 的线上行为尚未验收，必须重建镜像或修改容器部署配置后重试。
+- `scripts/deploy-to-flexus.ps1` 原先错误地查找 Docker Caddy 容器；现已改为直接更新宿主机 `/srv/hejian`，并保留后端容器同步步骤。
+
 - 云主机：华为云 Flexus L，华北-北京四，Ubuntu 24.04 Server 64-bit，2 核 2 GB。实例通过 EIP 对外提供服务；Node.js 后端以 Docker Compose 运行，Caddy 运行在宿主机并提供 HTTPS 与反向代理。
 - 公网平台：<https://123.249.20.89/demo/>，返回 HTTP 200。
 - 三维大屏：<https://123.249.20.89/>，返回 HTTP 200。
@@ -14,7 +27,7 @@
 - AI：通过公网 `/api/ai/chat` 实测返回真实 DeepSeek 回答，耗时约 4.89 秒、回答 674 字。
 - 数据库：当前业务库仍为 SQLite。MySQL 驱动适配存在，但华为云 RDS 尚未创建或接入，因此 RDS 项仍为待完成。
 - CodeArts：已通过 DeepSeek Harness 的 `dsh-codearts 1.4.17` 登录真实华为云账号，调用 CodeArts `DeepSeek-V4.1-Flash-1017` 执行部署分析，并成功发现 9 个模型。模型、doctor、用量和任务执行记录已归档到 `evidence/04-Skills部署日志/`。
-- CodeArts／Skills 部署记录：CodeArts 任务、模型和用量已真实执行。首次自动部署尝试因 CloudShell 会话失效而中断；恢复 CloudShell 后已手工完成 `/demo/` 静态文件同步。该最终同步不等同于官方 Skill 自动部署成功，材料中分别记录两项事实。
+- CodeArts／Skills 部署记录：CodeArts 任务、模型和用量已真实执行。官方 `auto-deploy` Skill 已通过 CodeArts 无头模式成功调用，自动上传发布包、备份并替换 Flexus L 的 `/srv/hejian`。公网部署标记、页面和健康接口均已独立复验；沙盒内联 HTTPS 自检的 Schannel 限制单独记录。
 - 前端特效：2026-12-08 已将特效更新发布到 `/demo/`。线上请求 `fx.js?v=3`，6 个业务页面均显示浮动叶片背景；点击产生 1 个涟漪和 5 至 7 个叶片，三层 Hero 的鼠标视差位移实测生效，浏览器控制台无错误。
 
 脱敏证据位于 `evidence/08-Flexus部署验收/`：
@@ -23,7 +36,7 @@
 - `2026-12-08_公网平台首页_脱敏.png`
 - `2026-12-08_公网链路验收记录_脱敏.png`
 
-CodeArts 真实调用已经完成验证；Flexus L、Docker Compose 后端、宿主机 Caddy HTTPS、公网登录、Redis 缓存、真实 AI 问答和前端特效发布已经通过实测。仍需完成官方 Skills 自动部署成功记录、RDS 接入、团队合照与最终开源材料核验。
+CodeArts 真实调用、官方 `auto-deploy` Skill 云端部署、Flexus L、Docker Compose 后端、宿主机 Caddy HTTPS、公网登录、Redis 缓存和真实 AI 问答已经通过 12 月 8 日版本实测。12 月 9 日新增前端已经上线；新增后端需要重新构建镜像后验收。同时仍需 RDS 接入、团队合照与最终开源材料核验。
 
 ## 当前部署决策（2026-12-04）
 
@@ -65,10 +78,10 @@ ECS 计划采用 Ubuntu 24.04，使用发行版维护的 redis-server 软件包�
 ## 赛事图片逐项验收门槛（未全部通过）
 
 - 应用领域：农业行业应用符合图片中不限场景的范围。
-- 云上可视化Demo：已有页面与本地后端验证；须提供真实公网地址，完成登录、业务查询和真实AI问答，当前待验收。
+- 云上可视化Demo：公网 HTTPS、登录、业务查询和真实 AI 问答已通过 12 月 8 日版本验收；12 月 9 日新增前端页面已返回 HTTP 200，后端新模块仍需重建镜像验收。
 - CodeArts必选工具：安装、登录或DSH插件连接仅是准备，不能代替该项目的需求理解、代码生成、构建、修复和上线记录。现有记录需逐项核验，不能将Codex代写内容标为CodeArts产出。
 - 已有智能体与Skills开通云服务：本地MySQL/Redis测试不是华为云RDS/DCS开通证明；保存真实云资源创建和Skill执行结果，失败也应如实记录。自建Redis不等于托管DCS，图片未明确是否两种托管产品都必用，不能自行承诺过审。
-- 已有智能体与Skills部署应用：CodeArts 调用与故障诊断已有真实日志；CloudShell 恢复后的最终静态同步和公网验收已完成。由于最终同步不是官方 Skill 自动完成，不将该项夸大为 Skills 成功部署，后续仍需保存可核验的 Skills 执行成功记录。
+- 已有智能体与Skills部署应用：官方 `auto-deploy` Skill 已完成 12 月 8 日版本的云端部署并留存日志、远端哈希和公网验收。该 Skill 记录不覆盖 12 月 9 日新增代码。
 - 开源：后端、公网 Demo 和部署验证代码已公开到 <https://github.com/dfas69601-hash/hejian-agriculture>，自有代码采用 Apache-2.0，第三方内容保留原许可。Android、HarmonyOS、三维大屏和 Python AI 服务尚未全部发布，因此该仓库不代表完整作品交付。
 - 双端同步不是图片明确的强制项。若作品材料宣称双端同步，则须补齐实现和双真机交叉读写证据，否则应标注为独立客户端及部分接口接入。
 

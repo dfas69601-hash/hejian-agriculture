@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>农事与天气 · 禾见农创</title>
+  <link href="./portal.css?v=fx8" rel="stylesheet"/>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a>
+      <nav aria-label="主要导航">
+        <a href="overview.html">园区概览</a>
+        <a class="active" href="production.html">农事与天气</a>
+        <a href="supply.html">助农与产销</a>
+        <a href="resources.html">文献与消息</a>
+        <a href="chat.html">农技问答</a>
+        <a href="/">三维大屏 ↗</a>
+      </nav>
+      <a class="account-link" href="account.html">账号中心</a>
+      <a href="auth.html#signup" id="nav-register">注册</a>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <a class="back-home" href="index.html">← 平台首页</a>
+    <div class="page-head">
+      <div>
+        <h1>气象影响研判 · 施肥打药与安全间隔期</h1>
+        <p class="page-sub">实时研判天气变化对作物产量与病害的影响，精准指导水肥一体化滴灌、植保飞防与采收安全期（PHI）</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn-soft" href="supply.html">查看产量品控与上下游助农 →</a>
+        <a class="btn-soft" href="chat.html" id="weather-ask-ai">向 AI 咨询天气农事预案 →</a>
+      </div>
+    </div>
+
+    <!-- 零、园区实况气象（每小时自动更新）+ 7 日农事预报 -->
+    <section aria-label="园区实况气象与七日预报" class="panel live-wx-panel">
+      <div class="plots-toolbar" style="margin-bottom:10px">
+        <div>
+          <h2>📡 园区实况气象 · 7 日农事预报</h2>
+          <small id="live-wx-source">正在连接气象数据源…</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="cache-pill" id="live-wx-updated">更新频率：每 1 小时</span>
+          <button class="chat-clear-btn" id="live-wx-refresh" type="button">↻ 立即刷新</button>
+        </div>
+      </div>
+      <div class="live-wx-grid">
+        <div class="live-wx-now" id="live-wx-now">
+          <div class="wx-stat"><span>实测气温</span><strong id="lw-temp">--</strong></div>
+          <div class="wx-stat"><span>相对湿度</span><strong id="lw-hum">--</strong></div>
+          <div class="wx-stat"><span>风向风速</span><strong id="lw-wind">--</strong></div>
+          <div class="wx-stat"><span>当前降水</span><strong id="lw-rain">--</strong></div>
+        </div>
+        <div class="live-wx-gates">
+          <span class="wx-gate" id="lw-gate-spray">植保无人机飞防：研判中</span>
+          <p class="live-wx-reason" id="lw-spray-reason"></p>
+          <span class="wx-gate" id="lw-gate-fert">水肥滴灌：研判中</span>
+          <p class="live-wx-reason" id="lw-fert-reason"></p>
+        </div>
+      </div>
+      <div aria-label="未来七日预报" class="forecast-strip" id="lw-forecast"></div>
+      <p class="live-wx-note">判定规则：风速 ≥ 5 m/s、有降水或气温 &lt; 5℃ / &gt; 33℃ 时禁止露天无人机喷药；降水 ≥ 3 mm 或气温 &lt; 8℃ 时暂停大田滴灌。下方「灾害沙盘」可切换极端天气做应急演练。</p>
+    </section>
+
+    <!-- 一、天气影响作物研判与农事窗口沙盘 -->
+    <section aria-label="天气影响作物与农事窗口研判" class="panel weather-sandbox" style="margin-top:20px">
+      <div class="plots-toolbar" style="margin-bottom:12px">
+        <div>
+          <h2>🌦️ 天气变化对作物长势、病害与农事影响研判（实况 + 灾害沙盘）</h2>
+          <small>默认按园区实况自动匹配研判；也可切换典型灾害天气，演练各棚田作物风险响应与施肥/打药禁宜窗口</small>
+        </div>
+        <span class="card-badge" id="wx-risk-badge">低风险 · 适耕晴好</span>
+      </div>
+
+      <div aria-label="切换气象模拟场景" class="crop-pills" id="weather-switcher">
+        <button class="crop-pill is-active" data-wx="live" type="button">📡 园区实况（自动）</button>
+        <button class="crop-pill" data-wx="sunny" type="button">☀️ 沙盘：晴好微风</button>
+        <button class="crop-pill" data-wx="rainy" type="button">🌧️ 沙盘：连阴雨寡照高湿</button>
+        <button class="crop-pill" data-wx="coldwave" type="button">❄️ 沙盘：北方大风寒潮</button>
+        <button class="crop-pill" data-wx="heat" type="button">🔥 沙盘：盛夏高温干热</button>
+      </div>
+
+      <!-- 当前气象指标 + 农事作业窗口判定灯 -->
+      <div class="wx-overview-grid" id="wx-overview-grid">
+        <div class="wx-metrics-card">
+          <div class="wx-stat"><span>气温</span><strong id="wx-temp">26.8℃</strong></div>
+          <div class="wx-stat"><span>相对湿度</span><strong id="wx-hum">68%RH</strong></div>
+          <div class="wx-stat"><span>风力风速</span><strong id="wx-wind">微风 2.4m/s</strong></div>
+          <div class="wx-stat"><span>降水</span><strong id="wx-rain">0 mm</strong></div>
+        </div>
+
+        <div class="wx-window-card">
+          <div class="wx-gates">
+            <span class="wx-gate ok" id="wx-gate-spray">🟢 植保无人机打药：适宜作业</span>
+            <span class="wx-gate ok" id="wx-gate-fert">🟢 水肥滴灌追肥：适宜作业</span>
+            <span class="wx-gate info" id="wx-yield-impact">📊 预计产量影响：正常稳产（波动 0%）</span>
+          </div>
+          <p id="wx-window-advice" style="margin:8px 0 0;font-size:14px;color:#355246">当前风速低于 3m/s 且无降雨，雾滴漂移损耗小，适宜开展大田植保无人机叶面喷施与温室水肥一体化按计划滴灌。</p>
+        </div>
+      </div>
+
+      <!-- 分作物气象影响矩阵 -->
+      <div class="wx-crop-grid" id="wx-crop-grid"></div>
+    </section>
+
+    <!-- 二、施肥打药全流程台账 & 安全采收间隔期（PHI）管控 -->
+    <section aria-label="施肥打药与安全间隔期管理" class="panel" style="margin-top:20px">
+      <div class="plots-toolbar">
+        <div>
+          <h2>🧪 施肥打药全流程台账与安全间隔期（PHI）管控</h2>
+          <small>水肥房 EC/pH 精准配肥 + 绿色生物植保优先 · 未满安全采收间隔期自动锁仓禁采，保障舌尖安全</small>
+        </div>
+        <button id="toggle-input-form" type="button">➕ 登记施肥 / 打药作业</button>
+      </div>
+
+      <div class="quality-kpis" style="margin:12px 0 16px">
+        <div class="qkpi-box"><b>1.8 mS/cm · pH 6.2</b><span>水肥房当前营养液配比</span></div>
+        <div class="qkpi-box"><b>86% 绿色生物防控</b><span>化学农药使用量下降 22%</span></div>
+        <div class="qkpi-box"><b id="phi-lock-count">1 个地块锁仓中</b><span>安全间隔期内严禁采收出仓</span></div>
+      </div>
+
+      <!-- 新增施肥/打药登记折叠表单 -->
+      <form class="input-log-form" hidden="" id="input-log-form">
+        <h3 style="margin:0 0 10px;color:#0f5d3f;font-size:16.5px">📝 新增田间施肥 / 植保施药记录</h3>
+        <div class="input-form-grid">
+          <label><span>地块编号</span>
+            <select id="in-plot">
+              <option value="G01">G01 · 1号番茄温室</option>
+              <option value="G03">G03 · 3号辣椒/番茄温室</option>
+              <option value="G05">G05 · 5号黄瓜温室</option>
+              <option value="G08">G08 · 8号甜椒温室</option>
+              <option value="F01">F01 · 露地生菜/玉米A区</option>
+              <option value="F03">F03 · 露地甜玉米/番茄C区</option>
+            </select>
+          </label>
+          <label><span>作物名称</span><input id="in-crop" required="" value="番茄"/></label>
+          <label><span>作业类型</span>
+            <select id="in-type">
+              <option value="fertigation">💧 水肥一体化滴灌</option>
+              <option value="biopesticide">🐞 绿色生物菌剂防治</option>
+              <option value="drone_spray">🛸 植保无人机雾化飞防</option>
+              <option value="foliar">🌿 叶面中微量元素追肥</option>
+            </select>
+          </label>
+          <label><span>投入品名称</span><input id="in-product" placeholder="如：枯草芽孢杆菌 / 高钾水溶肥" required="" value="螯合钙镁硼叶面水溶肥"/></label>
+          <label><span>用量与浓度配比</span><input id="in-dosage" placeholder="如：800倍液 / 4.5kg/亩" required="" value="1000 倍稀释 · 30L/亩"/></label>
+          <label><span>安全采收间隔期（PHI 天数）</span><input id="in-phi" max="30" min="0" required="" type="number" value="0"/></label>
+          <label><span>施用方式与班组</span><input id="in-method" value="植保无人机雾化 · 飞防班"/></label>
+          <label><span>农事备注</span><input id="in-note" placeholder="针对症状或天气说明" value="预防结果期缺钙脐腐病，晴天傍晚喷施"/></label>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
+          <button id="in-submit" type="submit">保存作业台账</button>
+          <button class="chat-clear-btn" id="in-cancel" type="button">收起</button>
+          <small id="in-feedback" style="color:#0f6d49;font-weight:600"></small>
+        </div>
+      </form>
+
+      <!-- 类型筛选胶囊 -->
+      <div aria-label="按农事作业类型筛选" class="crop-pills" id="ops-filter" style="margin-bottom:14px">
+        <button class="crop-pill is-active" data-op="all" type="button">全部记录</button>
+        <button class="crop-pill" data-op="fertigation" type="button">💧 水肥滴灌</button>
+        <button class="crop-pill" data-op="drone_spray" type="button">🛸 无人机飞防</button>
+        <button class="crop-pill" data-op="biopesticide" type="button">🐞 绿色生物防治</button>
+        <button class="crop-pill" data-op="foliar" type="button">🌿 叶面追肥</button>
+      </div>
+
+      <div class="ops-log-list" id="ops-log-list"></div>
+    </section>
+  </main>
+
+  <script src="./atlas.js?v=pages4"></script>
+  <script src="./farming.js?v=2"></script>
+  <script defer src="./fx.js?v=4"></script>
+</body>
+</html>

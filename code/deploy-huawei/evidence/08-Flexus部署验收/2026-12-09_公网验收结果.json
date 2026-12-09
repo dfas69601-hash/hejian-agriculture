@@ -1,0 +1,34 @@
+{
+  "checked_at": "2026-12-09T10:10:42Z",
+  "environment": "Huawei Cloud Flexus L, cn-north-4",
+  "frontend": {
+    "index": {
+      "status": 200,
+      "title": "农业 AI 云端平台 · 禾见农创",
+      "contains_production_link": true,
+      "contains_supply_link": true
+    },
+    "production": {
+      "status": 200,
+      "title": "农事与天气 · 禾见农创",
+      "javascript_errors": []
+    },
+    "supply": {
+      "status": 200,
+      "title": "助农与产销 · 禾见农创",
+      "javascript_errors": []
+    },
+    "farming_js": {
+      "status": 200
+    }
+  },
+  "backend": {
+    "health_status": 200,
+    "ok": true,
+    "service": "agri-warehouse-backend",
+    "cache": "connected",
+    "new_module_runtime": "not_verified",
+    "blocker": "container rootfs is marked read-only when restarting hejian-backend"
+  },
+  "expected_unauthenticated_api_status": 401
+}

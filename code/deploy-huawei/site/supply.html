@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>助农与产销 · 禾见农创</title>
+  <link href="./portal.css?v=fx8" rel="stylesheet"/>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><i aria-hidden="true"></i>禾见农创</a>
+      <nav aria-label="主要导航">
+        <a href="overview.html">园区概览</a>
+        <a href="production.html">农事与天气</a>
+        <a class="active" href="supply.html">助农与产销</a>
+        <a href="resources.html">文献与消息</a>
+        <a href="chat.html">农技问答</a>
+        <a href="/">三维大屏 ↗</a>
+      </nav>
+      <a class="account-link" href="account.html">账号中心</a>
+      <a href="auth.html#signup" id="nav-register">注册</a>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <a class="back-home" href="index.html">← 平台首页</a>
+    <div class="page-head">
+      <div>
+        <h1>助农定位 · 产量质量与上下游产销</h1>
+        <p class="page-sub">面向中小种植农户构建「产前农资统购 → 产中智管减药 → 产后品控分级 → 助农仓订单直供」全闭环</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn-soft" href="production.html">查看施肥打药与天气影响 →</a>
+        <a class="btn-soft" href="/">联动三维大屏采收视图 ↗</a>
+      </div>
+    </div>
+
+    <!-- 一、面向农户的产品定位与角色价值 -->
+    <section aria-label="面向农户的产品定位" class="panel positioning-hero">
+      <div class="positioning-head">
+        <div>
+          <span class="hero-badge" style="margin-bottom:10px">👨‍🌾 核心服务定位 · 联农带农助农仓</span>
+          <h2 id="pos-headline" style="font-size:clamp(21px,2.5vw,26px);color:#0f5e40">禾见助农仓 · 面向中小种植农户的「产—管—储—销」一体化赋能平台</h2>
+          <p style="margin:6px 0 0;color:#486357;max-width:780px">针对散户种植中普遍面临的<strong>「买优质农资贵、凭经验打药重、好果卖不出优价、遇极端天气抗风险弱」</strong>四大痛点，以园区标准示范棚带动周边签约农户统一农艺标准、统一质检入仓、统一对接商超直采。</p>
+        </div>
+      </div>
+
+      <!-- 4 步助农闭环链路 -->
+      <div class="loop-stages" id="pos-stages">
+        <div class="loop-stage-card">
+          <div class="loop-step-tag">01 · 产前统购</div>
+          <h3>良种与绿色农资集采</h3>
+          <strong class="loop-metric">农资成本降低 16.5%</strong>
+          <p>联合上游合规种苗、水溶肥与生物制剂厂商集中直供，杜绝假劣农资并降低农户前期投入。</p>
+        </div>
+        <div class="loop-stage-card">
+          <div class="loop-step-tag">02 · 产中智管</div>
+          <h3>AI 诊断 + 气象水肥护航</h3>
+          <strong class="loop-metric">化学农药减量 22%</strong>
+          <p>依托 20cm/40cm 墒情传感器、气象风险预警与 AI 农技处方，按需滴灌与绿色生物防控。</p>
+        </div>
+        <div class="loop-stage-card">
+          <div class="loop-step-tag">03 · 产后品控</div>
+          <h3>农残快检 + 糖度分级溯源</h3>
+          <strong class="loop-metric">特一等优果率 91.5%</strong>
+          <p>严守施肥打药安全采收间隔期（PHI），入仓逐批检测农残与糖度，一物一码赋予品质溢价 +18%。</p>
+        </div>
+        <div class="loop-stage-card">
+          <div class="loop-step-tag">04 · 助农直供</div>
+          <h3>助农仓统销与保底结算</h3>
+          <strong class="loop-metric">周销 ¥64,450 · 惠及 26 户</strong>
+          <p>直连区域生鲜商超、农批与高校净菜渠道，减少中间盘剥，本周出仓 12.0t、农户净收益 ¥26,830。</p>
+        </div>
+      </div>
+
+      <!-- 多角色视角切换 -->
+      <div class="role-tabs-bar">
+        <span style="font-size:13.5px;font-weight:650;color:#274a3b">切换服务对象视角：</span>
+        <div class="crop-pills" id="role-switcher">
+          <button class="crop-pill is-active" data-role="farmer" type="button">👨‍🌾 种植农户（核心受益方）</button>
+          <button class="crop-pill" data-role="manager" type="button">🏡 园区农技与助农仓管护</button>
+          <button class="crop-pill" data-role="buyer" type="button">🛒 下游商超与集采采购方</button>
+        </div>
+      </div>
+      <div class="role-detail-box" id="role-detail-box">
+        <div>
+          <span class="msg-demo-tag">传统痛点</span>
+          <p id="role-pain" style="margin:4px 0 0;color:#4a6157">单户采购农资议价弱、病虫害识别靠猜易误用高毒药、遭遇寒潮连阴雨减产严重、丰产期被压价滞销。</p>
+        </div>
+        <div>
+          <span class="msg-demo-tag" style="background:#d5f2e2;color:#0b6944">平台赋能价值</span>
+          <ul class="role-value-list" id="role-values">
+            <li>零门槛使用手机拍照离线/联网识别 29 类常见病害，获取分步水肥与低毒防治建议；</li>
+            <li>共享水肥房配方与天气农事预警，提前规避大风降温、连阴雨引发的灰霉/霜霉减产；</li>
+            <li>采收品经助农仓统一快检、按糖度果径分级打包，享受保底收购与透明分账结算。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 二、产量展示 & 质量分级溯源双栏看板 -->
+    <div class="pair" style="margin-top:20px">
+      <section aria-label="园区与助农产量展示" class="panel">
+        <div class="plots-toolbar" style="margin-bottom:8px">
+          <div>
+            <h2>📦 园区与签约农户产量看板</h2>
+            <small>近 7 日完整采收净重 16.7 t（09-06—09-12）· 已入助农仓统销 12.0 t</small>
+          </div>
+          <span class="card-badge">达产率 93.8%</span>
+        </div>
+
+        <!-- 近 7 日采收柱状趋势 SVG -->
+        <svg aria-label="近七日采收净重柱状图" class="yield-bars-svg" role="img" viewBox="0 0 420 132">
+          <path d="M24 24H404 M24 60H404 M24 96H404" stroke="#e4eee8" stroke-dasharray="4 4"/>
+          <g fill="#15875d" id="yield-svg-bars">
+            <rect height="58" rx="6" width="30" x="40" y="38"/><text fill="#173a2c" font-size="11" font-weight="600" text-anchor="middle" x="55" y="32">2.1t</text><text fill="#62786e" font-size="11" text-anchor="middle" x="55" y="116">09-06</text>
+            <rect height="64" rx="6" width="30" x="94" y="32"/><text fill="#173a2c" font-size="11" font-weight="600" text-anchor="middle" x="109" y="26">2.3t</text><text fill="#62786e" font-size="11" text-anchor="middle" x="109" y="116">09-07</text>
+            <rect height="55" rx="6" width="30" x="148" y="41"/><text fill="#173a2c" font-size="11" font-weight="600" text-anchor="middle" x="163" y="35">2.0t</text><text fill="#62786e" font-size="11" text-anchor="middle" x="163" y="116">09-08</text>
+            <rect height="69" rx="6" width="30" x="202" y="27"/><text fill="#173a2c" font-size="11" font-weight="600" text-anchor="middle" x="217" y="21">2.5t</text><text fill="#62786e" font-size="11" text-anchor="middle" x="217" y="116">09-09</text>
+            <rect height="66" rx="6" width="30" x="256" y="30"/><text fill="#173a2c" font-size="11" font-weight="600" text-anchor="middle" x="271" y="24">2.4t</text><text fill="#62786e" font-size="11" text-anchor="middle" x="271" y="116">09-10</text>
+            <rect height="72" rx="6" width="30" x="310" y="24"/><text fill="#173a2c" font-size="11" font-weight="600" text-anchor="middle" x="325" y="18">2.6t</text><text fill="#62786e" font-size="11" text-anchor="middle" x="325" y="116">09-11</text>
+            <rect fill="#0e6e4a" height="78" rx="6" width="30" x="364" y="18"/><text fill="#0e6e4a" font-size="11.5" font-weight="700" text-anchor="middle" x="379" y="13">2.8t</text><text fill="#173a2c" font-size="11" font-weight="600" text-anchor="middle" x="379" y="116">09-12</text>
+          </g>
+        </svg>
+
+        <!-- 分作物产量达成进度列表 -->
+        <div class="crop-yield-list" id="crop-yield-list">
+          <div class="crop-yield-row">
+            <div class="crop-yield-meta"><strong>🍅 番茄（G01–G04 · 64亩）</strong><span>已采 <b>8.4 t</b> / 计划 9.2 t · 优果率 93.2%</span></div>
+            <div class="plot-bar"><i style="width:91%"></i></div>
+          </div>
+          <div class="crop-yield-row">
+            <div class="crop-yield-meta"><strong>🥒 黄瓜（G05–G06 · 32亩）</strong><span>已采 <b>4.2 t</b> / 计划 4.5 t · 优果率 91.0%</span></div>
+            <div class="plot-bar"><i style="width:93%"></i></div>
+          </div>
+          <div class="crop-yield-row">
+            <div class="crop-yield-meta"><strong>🫑 甜椒（G07–G08 · 32亩）</strong><span>已采 <b>4.1 t</b> / 计划 4.4 t · 优果率 90.4%</span></div>
+            <div class="plot-bar"><i style="width:93%"></i></div>
+          </div>
+          <div class="crop-yield-row">
+            <div class="crop-yield-meta"><strong>🥬 露地生菜（F01–F02 · 56亩）</strong><span>当季批次预估 <b>2.9 t</b> / 目标 3.2 t · 莲座采收期</span></div>
+            <div class="plot-bar"><i style="width:86%"></i></div>
+          </div>
+          <div class="crop-yield-row">
+            <div class="crop-yield-meta"><strong>🌽 甜玉米（F03–F04 · 56亩）</strong><span>当季批次预估 <b>3.4 t</b> / 目标 3.8 t · 灌浆乳熟期</span></div>
+            <div class="plot-bar"><i style="width:89%"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：农产品质量检测与一物一码批次溯源 -->
+      <section aria-label="质量分级与批次溯源" class="panel">
+        <div class="plots-toolbar" style="margin-bottom:8px">
+          <div>
+            <h2>🛡️ 质量品控与批次溯源</h2>
+            <small>入仓强制校验「农残快检 + 糖度分级 + 施药安全间隔期 PHI」</small>
+          </div>
+          <span class="card-badge">农残快检 100% 合格</span>
+        </div>
+
+        <div class="quality-kpis">
+          <div class="qkpi-box"><b>100%</b><span>酶抑制法农残快检合格</span></div>
+          <div class="qkpi-box"><b>91.5%</b><span>特级 / 一级商品果占比</span></div>
+          <div class="qkpi-box"><b>0 违规</b><span>PHI 安全间隔期锁仓拦截</span></div>
+        </div>
+
+        <div class="batch-list" id="quality-batch-list">
+          <!-- JS 动态渲染真实后端批次，以下为首屏即时兜底 -->
+          <div class="batch-card">
+            <div class="batch-top">
+              <strong>🍅 批次 HJ-20260912-G01</strong>
+              <span class="plot-status">特级果 A+ · 农残合格</span>
+            </div>
+            <div class="batch-mid">地块 G01 · 签约农户：张建国 · 采收 1,420 kg · 糖度 7.8°Bx · PHI 已满 8 天</div>
+            <div class="batch-foot"><span>去向：已入助农仓 → 盛京生鲜商超</span><button class="trace-btn" data-batch="HJ-20260912-G01" type="button">查看溯源卡</button></div>
+          </div>
+        </div>
+
+        <!-- 批次溯源详情抽屉卡 -->
+        <div class="trace-detail-card" hidden="" id="trace-detail-card"></div>
+      </section>
+    </div>
+
+    <!-- 三、上下游供应链管理（上游农资准入集采 ↔ 下游订单履约与助农结算） -->
+    <section aria-label="上下游供应链协同管理" class="panel" style="margin-top:20px">
+      <div class="plots-toolbar">
+        <div>
+          <h2>🔗 上下游供应链协同台账（助农仓中枢）</h2>
+          <small>上游严选低毒绿色农资集中直供降本 · 下游多渠道订单锁价直发助农增收</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="ledger-pills">
+          <span class="cache-pill hit">本周助农销售额：¥64,450（6 单 · 12.0t）</span>
+          <span class="cache-pill">农户净收益：¥26,830</span>
+        </div>
+      </div>
+      <div class="ledger-formula" id="ledger-formula">农户净收益 = 销售额 ¥64,450 − 集采农资成本 ¥30,750 − 预冷快检包装冷链费 ¥6,870 = ¥26,830（均由数据库订单逐笔汇总）</div>
+
+      <div class="pair" style="margin-top:12px">
+        <!-- 上游农资供应 -->
+        <div class="supply-col">
+          <h3 class="supply-col-title">⬆️ 上游：认证农资集采与仓内库存</h3>
+          <div class="supply-list" id="upstream-list"></div>
+        </div>
+
+        <!-- 下游订单销路 -->
+        <div class="supply-col">
+          <h3 class="supply-col-title">⬇️ 下游：商超/农批采购订单与冷链履约</h3>
+          <div class="supply-list" id="downstream-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四、商品分级动态计价与农户收益核算 + 在线下单锁库 -->
+    <div class="pair" style="margin-top:20px">
+      <section aria-label="商品分级计价核算器" class="panel">
+        <div class="plots-toolbar" style="margin-bottom:8px">
+          <div>
+            <h2>🧮 商品分级计价与农户收益核算</h2>
+            <small>基准价来自已审核行情表 price_records，叠加品级、糖度、溯源溢价与天气折损</small>
+          </div>
+          <span class="card-badge" id="calc-source">实时计算</span>
+        </div>
+        <div class="input-form-grid calc-grid">
+          <label><span>按批次带入</span><select id="calc-batch"><option value="">— 自定义参数 —</option></select></label>
+          <label><span>作物</span><select id="calc-crop"><option>番茄</option><option>黄瓜</option><option>辣椒</option><option>生菜</option><option>玉米</option></select></label>
+          <label><span>质检品级</span><select id="calc-grade"><option value="特级 (A+)">特级 (A+) ×1.12</option><option value="一级 (A)">一级 (A) ×1.00</option><option value="二级 (B)">二级 (B) ×0.85</option></select></label>
+          <label><span>实测糖度 °Bx</span><input id="calc-brix" min="0" max="30" step="0.1" type="number" value="8.6"/></label>
+          <label><span>重量 kg</span><input id="calc-qty" min="10" max="50000" step="10" type="number" value="1000"/></label>
+          <label><span>采收期天气</span><select id="calc-wx"><option value="sunny">晴好（无折损）</option><option value="rainy">连阴高湿</option><option value="coldwave">寒潮大风</option><option value="heat">高温干热</option></select></label>
+        </div>
+        <div class="calc-result" id="calc-result"></div>
+      </section>
+
+      <section aria-label="下游在线采购下单" class="panel">
+        <div class="plots-toolbar" style="margin-bottom:8px">
+          <div>
+            <h2>🛒 采购方在线下单（真实扣库）</h2>
+            <small>下单即：校验 PHI → 锁定批次余量 → 扣减上游包装箱 → 生成农户结算单</small>
+          </div>
+          <span class="card-badge" id="order-auth-badge">需登录</span>
+        </div>
+        <form class="input-form-grid" id="order-form">
+          <label style="grid-column:1/-1"><span>选择在仓批次（仅显示有余量）</span><select id="order-batch" required></select></label>
+          <label><span>采购方名称</span><input id="order-buyer" maxlength="80" required value="沈阳华润万家生鲜配送中心"/></label>
+          <label><span>采购重量 kg</span><input id="order-qty" min="10" max="50000" required step="10" type="number" value="200"/></label>
+          <label><span>渠道类型</span><select id="order-channel"><option>连锁商超直供</option><option>新零售订单农业</option><option>社区团购集采</option><option>高校团餐集采</option><option>餐饮净菜直采</option></select></label>
+          <div style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button id="order-submit" type="submit">提交采购订单</button>
+            <small id="order-hint">演示账号：采购方 buyer / buyer123（管理员亦可）</small>
+          </div>
+        </form>
+        <div class="order-feedback" hidden id="order-feedback"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./atlas.js?v=pages4"></script>
+  <script src="./farming.js?v=2"></script>
+  <script defer src="./fx.js?v=4"></script>
+</body>
+</html>

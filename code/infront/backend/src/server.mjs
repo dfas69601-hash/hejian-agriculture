@@ -6,7 +6,21 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { readRetailPriceRows } from './excel.mjs';
 import {
-  audit, createSelfRegisteredUser, currentTime, db, getUserById, getUserByUsername, verifyPassword, withTransaction,
+  audit,
+  createSelfRegisteredUser,
+  currentTime,
+  db,
+  deleteBulletinById,
+  getBulletinById,
+  getLatestBulletinUpdatedAt,
+  getUserById,
+  getUserByUsername,
+  insertBulletin,
+  listBulletins,
+  updateBulletinFile,
+  updateBulletinText,
+  verifyPassword,
+  withTransaction,
 } from './db.mjs';
 import { createRegistrationLimiter, validateRegistration } from './registration.mjs';
 import { aiHealth, aiKbIngest, aiKbStats, aiRetrieve, aiBaseUrl } from './ai.mjs';
@@ -23,6 +37,23 @@ import {
   recordReading,
   runFullDiagnose,
 } from './disease.mjs';
+import {
+  MAX_PDF_BYTES,
+  deleteLiteratureFile,
+  readLiteratureFile,
+  saveLiteratureFile,
+  validatePdf,
+} from './literature.mjs';
+import {
+  calculateCommodityPricing,
+  createDownstreamOrder,
+  createFarmingInput,
+  getFarmingOverview,
+  getLiveWeather,
+  getWeatherImpact,
+  restockUpstreamPartner,
+  validateFarmingInput,
+} from './farming-ops.mjs';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? '0.0.0.0';
@@ -178,6 +209,55 @@ function parseId(value) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+// ---- 文献与消息（bulletins）辅助 ----
+
+/** DB 行 → 列表契约字段（camelCase；hasFile 以 file_name 非空为准） */
+function serializeBulletin(row) {
+  return {
+    id: row.id,
+    category: row.category,
+    title: row.title,
+    summary: row.summary,
+    fileName: row.file_name,
+    sizeBytes: row.size_bytes,
+    hasFile: Boolean(row.file_name),
+    updatedAt: row.updated_at,
+    createdAt: row.created_at,
+  };
+}
+
+/** PDF 二进制响应；中文文件名按 RFC 5987 用 filename*=UTF-8'' 传递，前端 decodeURIComponent 还原 */
+function sendPdf(res, buffer, fileName) {
+  res.writeHead(200, {
+    'Content-Type': 'application/pdf',
+    'Content-Length': buffer.length,
+    'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
+  });
+  res.end(buffer);
+}
+
+/** 标题规范化：非字符串/空/超 120 字返回 null */
+function normalizeBulletinTitle(value) {
+  const title = typeof value === 'string' ? value.trim() : '';
+  return title && title.length <= 120 ? title : null;
+}
+
+/** 摘要规范化：允许为空，仅超 400 字返回 null */
+function normalizeBulletinSummary(value) {
+  const summary = typeof value === 'string' ? value.trim() : '';
+  return summary.length <= 400 ? summary : null;
+}
+
+/** PDF 校验失败 → 契约错误响应体 */
+function pdfValidationBody(check) {
+  if (check.code === 'TOO_LARGE') return { error: 'FILE_TOO_LARGE', message: 'PDF 文件超过上限 20MB' };
+  if (check.code === 'INVALID_PDF') return { error: 'INVALID_PDF', message: '仅支持 PDF 文件' };
+  return { error: 'EMPTY_BODY', message: '请求体为空，请以二进制方式上传 PDF' };
+}
+
 async function handle(req, res) {
   if (req.method === 'OPTIONS') return json(res, 204, {});
   const url = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
@@ -284,8 +364,102 @@ async function handle(req, res) {
     return json(res, ok ? 200 : 404, { ok });
   }
 
+  // ==========================================================
+  // 农 · 农户定位、产量品质、水肥药 PHI、供应链与气象农事联动（公开只读）
+  // 置于全局 requireUser 之前，允许未登录演示访客直接获取 200 JSON
+  // ==========================================================
+  if (req.method === 'GET' && url.pathname === '/api/farming/overview') {
+    return json(res, 200, await getFarmingOverview());
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/farming/weather-impact') {
+    const result = getWeatherImpact(url.searchParams.get('scenario'));
+    if (!result.ok) {
+      return json(res, 400, { error: result.error, message: result.message });
+    }
+    return json(res, 200, result);
+  }
+
+  // 园区实况气象（Open-Meteo 每小时自动刷新 + 7 日预报，外网不可用时降级为园区缓存）
+  if (req.method === 'GET' && url.pathname === '/api/farming/live-weather') {
+    const force = url.searchParams.get('refresh') === '1';
+    return json(res, 200, { ok: true, ...(await getLiveWeather(force)) });
+  }
+
+  // 商品分级动态计价与农户收益核算器（公开只读，可按批次或自定义参数试算）
+  if (req.method === 'GET' && url.pathname === '/api/farming/pricing') {
+    const query = Object.fromEntries(url.searchParams.entries());
+    return json(res, 200, await calculateCommodityPricing(query));
+  }
+
   const user = await requireUser(req, res, 'read');
   if (!user) return;
+
+  // 下游采购方在线下单：PHI 拦截 + 批次锁库 + 包装扣库 + 农户结算单
+  if (req.method === 'POST' && url.pathname === '/api/farming/orders') {
+    if (!['admin', 'manager', 'buyer'].includes(user.role)) {
+      return json(res, 403, { error: 'FORBIDDEN', message: '仅采购方或园区管理员可提交采购订单' });
+    }
+    let body;
+    try { body = await readBody(req); } catch (error) {
+      return json(res, 400, { error: 'INVALID_JSON', message: error.message });
+    }
+    const result = await withTransaction(() => createDownstreamOrder(body, user));
+    if (!result.ok) return json(res, result.status, { error: result.error, message: result.message });
+    await audit(user.id, 'create_order', 'supply_orders', result.order.id, JSON.stringify({
+      orderNo: result.order.orderNo, batchCode: result.order.batchCode,
+      quantityKg: result.order.quantityKg, amountYuan: result.order.amountYuan, payoutId: result.payoutId,
+    }));
+    const { status, ...payload } = result;
+    return json(res, status, payload);
+  }
+
+  // 上游农资集采补货入库
+  if (req.method === 'POST' && url.pathname === '/api/farming/restock') {
+    if (!['admin', 'manager'].includes(user.role)) {
+      return json(res, 403, { error: 'FORBIDDEN', message: '仅园区管理员可执行集采补货' });
+    }
+    let body;
+    try { body = await readBody(req); } catch (error) {
+      return json(res, 400, { error: 'INVALID_JSON', message: error.message });
+    }
+    const result = await restockUpstreamPartner(body);
+    if (!result.ok) return json(res, result.status, { error: result.error, message: result.message });
+    await audit(user.id, 'restock', 'supply_partners', result.partner.id, JSON.stringify(body));
+    return json(res, 200, result);
+  }
+
+  // 农事水肥药投入登记（需登录且角色为 admin / manager / farmer）
+  if (req.method === 'POST' && url.pathname === '/api/farming/inputs') {
+    if (!['admin', 'manager', 'farmer'].includes(user.role)) {
+      return json(res, 403, { error: 'FORBIDDEN', message: '当前角色没有此操作权限' });
+    }
+    let body;
+    try {
+      body = await readBody(req);
+    } catch (error) {
+      return json(res, 400, { error: 'INVALID_JSON', message: error.message });
+    }
+    const checked = validateFarmingInput(body);
+    if (checked.error) {
+      return json(res, 400, { error: 'INVALID_FARMING_INPUT', message: checked.error });
+    }
+    const item = await createFarmingInput(checked.value, user);
+    await audit(
+      user.id,
+      'create',
+      'fert_pesticide_logs',
+      item.id,
+      JSON.stringify({
+        plotCode: item.plotCode,
+        crop: item.crop,
+        opType: item.opType,
+        productName: item.productName,
+        phiDays: item.phiDays,
+      })
+    );
+    return json(res, 201, { ok: true, item });
+  }
 
   if (req.method === 'POST' && url.pathname === '/api/ai/chat') {
     res.setHeader('Cache-Control', 'no-store');
@@ -641,6 +815,152 @@ async function handle(req, res) {
     await audit(operator.id, 'create_payout', 'payout_requests', Number(result.lastInsertRowid),
           JSON.stringify({ accountId, amountCent }));
     return json(res, 201, { id: Number(result.lastInsertRowid), status: 'pending' });
+  }
+
+  // ==========================================================
+  // 文 · 文献与消息（bulletins）
+  //
+  // GET 列表/下载复用上方统一的 requireUser('read')（四角色均放行）；
+  // 写端点（创建/上传/更新/删除）二次校验 'write'（admin/manager）。
+  // 文件正文不进库：DB 只存 file_name/mime_type/size_bytes，
+  // PDF 落盘 AGRI_DATA_DIR/literature/（见 literature.mjs）。
+  // ==========================================================
+  if (parts[1] === 'bulletins') {
+    // 1) 列表：updatedAt 降序 + 全库最近更新时间
+    if (req.method === 'GET' && parts.length === 2) {
+      const rows = await listBulletins();
+      return json(res, 200, { items: rows.map(serializeBulletin), lastUpdated: await getLatestBulletinUpdatedAt() });
+    }
+
+    // 2) 下载文献 PDF
+    if (req.method === 'GET' && parts.length === 3) {
+      const id = parseId(parts[2]);
+      const row = id ? await getBulletinById(id) : null;
+      // 公告/资讯没有文件字段，与 id 不存在一并按 BULLETIN_NOT_FOUND 处理
+      if (!row || !row.file_name) return json(res, 404, { error: 'BULLETIN_NOT_FOUND' });
+      const buffer = readLiteratureFile(row.file_name);
+      if (!buffer) return json(res, 404, { error: 'FILE_MISSING', message: '文件不存在，请联系管理员' });
+      return sendPdf(res, buffer, row.file_name);
+    }
+
+    // 3) 创建文字消息（公告/资讯；文献必须走上传端点）
+    if (req.method === 'POST' && parts.length === 2) {
+      const writer = await requireUser(req, res, 'write');
+      if (!writer) return;
+      const body = await readBody(req);
+      if (body.category === 'literature') {
+        return json(res, 400, { error: 'INVALID_CATEGORY', message: '文献必须通过上传接口创建' });
+      }
+      if (body.category !== 'notice' && body.category !== 'news') {
+        return json(res, 400, { error: 'INVALID_CATEGORY', message: 'category 必须是 notice 或 news' });
+      }
+      const title = normalizeBulletinTitle(body.title);
+      if (!title) return json(res, 400, { error: 'INVALID_TITLE', message: '标题不能为空且不超过 120 字' });
+      const summary = normalizeBulletinSummary(body.summary);
+      if (summary === null) return json(res, 400, { error: 'INVALID_SUMMARY', message: '摘要不超过 400 字' });
+      const created = await insertBulletin({ category: body.category, title, summary, createdBy: writer.id });
+      await audit(writer.id, 'create', 'bulletins', created.id, JSON.stringify({ category: body.category, title }));
+      return json(res, 201, { id: created.id, category: body.category, title, summary, hasFile: false, updatedAt: created.updatedAt });
+    }
+
+    // 4) 上传 PDF 文献（新建条目，body 为二进制，title/summary 走 query）
+    if (req.method === 'POST' && parts.length === 3 && parts[2] === 'upload') {
+      const writer = await requireUser(req, res, 'write');
+      if (!writer) return;
+      let buffer;
+      try {
+        buffer = await readBinary(req, MAX_PDF_BYTES);
+      } catch {
+        // readBinary 仅在超过 maxBytes 时拒绝请求，故此处直接映射为 FILE_TOO_LARGE
+        return json(res, 400, { error: 'FILE_TOO_LARGE', message: 'PDF 文件超过上限 20MB' });
+      }
+      const check = validatePdf(buffer);
+      if (!check.ok) return json(res, 400, pdfValidationBody(check));
+      const title = normalizeBulletinTitle(url.searchParams.get('title'));
+      if (!title) return json(res, 400, { error: 'INVALID_TITLE', message: '标题不能为空且不超过 120 字' });
+      const summary = normalizeBulletinSummary(url.searchParams.get('summary'));
+      if (summary === null) return json(res, 400, { error: 'INVALID_SUMMARY', message: '摘要不超过 400 字' });
+      const saved = saveLiteratureFile(buffer);
+      const created = await insertBulletin({
+        category: 'literature', title, summary,
+        fileName: saved.fileName, mimeType: 'application/pdf', sizeBytes: saved.sizeBytes,
+        createdBy: writer.id,
+      });
+      // 先写文件后落库；若落库失败抛错由全局 500 兜底，残留文件不影响下次上传（文件名含内容摘要）
+      await audit(writer.id, 'create', 'bulletins', created.id, JSON.stringify({ category: 'literature', title, sizeBytes: saved.sizeBytes }));
+      return json(res, 201, { id: created.id, category: 'literature', title, hasFile: true, sizeBytes: saved.sizeBytes });
+    }
+
+    // 5) 更新标题/摘要（最后写入胜出）
+    if (req.method === 'PATCH' && parts.length === 3) {
+      const writer = await requireUser(req, res, 'write');
+      if (!writer) return;
+      const id = parseId(parts[2]);
+      if (!id) return json(res, 400, { error: 'INVALID_ID', message: '无效的记录 ID' });
+      const row = await getBulletinById(id);
+      if (!row) return json(res, 404, { error: 'BULLETIN_NOT_FOUND' });
+      const body = await readBody(req);
+      const wantsTitle = body.title !== undefined;
+      const wantsSummary = body.summary !== undefined;
+      if (!wantsTitle && !wantsSummary) {
+        return json(res, 400, { error: 'EMPTY_PATCH', message: '至少提供 title 或 summary 之一' });
+      }
+      let title = row.title;
+      let summary = row.summary;
+      if (wantsTitle) {
+        title = normalizeBulletinTitle(body.title);
+        if (!title) return json(res, 400, { error: 'INVALID_TITLE', message: '标题不能为空且不超过 120 字' });
+      }
+      if (wantsSummary) {
+        summary = normalizeBulletinSummary(body.summary);
+        if (summary === null) return json(res, 400, { error: 'INVALID_SUMMARY', message: '摘要不超过 400 字' });
+      }
+      const timestamp = currentTime();
+      await updateBulletinText(id, { title: wantsTitle ? title : undefined, summary: wantsSummary ? summary : undefined }, timestamp);
+      await audit(writer.id, 'update', 'bulletins', id, JSON.stringify(body));
+      return json(res, 200, { id, title, summary, updatedAt: timestamp });
+    }
+
+    // 6) 更新文献文件（新版本覆盖，updated_at 刷新）
+    if (req.method === 'POST' && parts.length === 4 && parts[3] === 'file') {
+      const writer = await requireUser(req, res, 'write');
+      if (!writer) return;
+      const id = parseId(parts[2]);
+      if (!id) return json(res, 400, { error: 'INVALID_ID', message: '无效的记录 ID' });
+      const row = await getBulletinById(id);
+      if (!row) return json(res, 404, { error: 'BULLETIN_NOT_FOUND' });
+      let buffer;
+      try {
+        buffer = await readBinary(req, MAX_PDF_BYTES);
+      } catch {
+        return json(res, 400, { error: 'FILE_TOO_LARGE', message: 'PDF 文件超过上限 20MB' });
+      }
+      const check = validatePdf(buffer);
+      if (!check.ok) return json(res, 400, pdfValidationBody(check));
+      const saved = saveLiteratureFile(buffer);
+      // 新版本换用新文件名落盘，旧文件随之清理，避免遗留孤儿文件
+      if (row.file_name && row.file_name !== saved.fileName) deleteLiteratureFile(row.file_name);
+      const timestamp = currentTime();
+      await updateBulletinFile(id, { fileName: saved.fileName, mimeType: 'application/pdf', sizeBytes: saved.sizeBytes }, timestamp);
+      await audit(writer.id, 'update_file', 'bulletins', id, JSON.stringify({ sizeBytes: saved.sizeBytes }));
+      return json(res, 200, { id, sizeBytes: saved.sizeBytes, updatedAt: timestamp });
+    }
+
+    // 7) 删除条目（含磁盘文件）
+    if (req.method === 'DELETE' && parts.length === 3) {
+      const writer = await requireUser(req, res, 'write');
+      if (!writer) return;
+      const id = parseId(parts[2]);
+      if (!id) return json(res, 400, { error: 'INVALID_ID', message: '无效的记录 ID' });
+      const row = await getBulletinById(id);
+      // 幂等选择：对不存在的 id 仍返回 ok:true（而非 404），重复 DELETE 无副作用
+      if (row) {
+        await deleteBulletinById(id);
+        if (row.file_name) deleteLiteratureFile(row.file_name);
+        await audit(writer.id, 'delete', 'bulletins', id, JSON.stringify({ category: row.category, title: row.title }));
+      }
+      return json(res, 200, { ok: true });
+    }
   }
 
   return json(res, 404, { error: 'NOT_FOUND' });
