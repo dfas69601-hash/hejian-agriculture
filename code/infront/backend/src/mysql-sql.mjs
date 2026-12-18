@@ -3,7 +3,7 @@ export function toMysqlSql(sql) {
   let out = sql;
   // Indexed short identifiers stay below the utf8mb4 composite-index byte limit.
   if (/^\s*(CREATE TABLE|ALTER TABLE)/i.test(out)) {
-    out = out.replace(/\b(username|name|spec|unit|region|city|price_date|code|device_id|plot_code|recorded_at|created_at|status)\s+TEXT\b/gi, '$1 VARCHAR(96)');
+    out = out.replace(/\b(username|name|spec|unit|region|city|price_date|code|device_id|plot_code|batch_code|partner_code|order_no|recorded_at|created_at|updated_at|status)\s+TEXT\b/gi, '$1 VARCHAR(96)');
     out = out.replace(/\bTEXT(\s+NOT NULL)?\s+DEFAULT\s+('(?:[^']|'')*')/gi, 'TEXT$1 DEFAULT ($2)');
   }
   // Only change SQL outside string literals (including CHECK/default literals).

@@ -12,13 +12,16 @@ if(databaseUrl){
  assert.ok(['mysql:','mysqls:'].includes(target.protocol) && /_test$/.test(target.pathname), 'TEST_DATABASE_URL must name a disposable MySQL database ending in _test');
 }
 const dir=mkdtempSync(path.join(tmpdir(),'agri-integration-'));
-const child=spawn(process.execPath,['src/server.mjs'],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,DATABASE_URL:databaseUrl,AGRI_DATA_DIR:dir,PORT:String(port),HOST:'127.0.0.1',NODE_ENV:'production',DEEPSEEK_API_KEY:'',DEVICE_TOKEN:''},stdio:'ignore'});
+const child=spawn(process.execPath,['src/server.mjs'],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,DATABASE_URL:databaseUrl,AGRI_DATA_DIR:dir,PORT:String(port),HOST:'127.0.0.1',NODE_ENV:'production',DEEPSEEK_API_KEY:'',DEVICE_TOKEN:''},stdio:['ignore','ignore','pipe']});
+let stderr='';
+child.stderr.setEncoding('utf8');
+child.stderr.on('data',chunk=>{stderr+=chunk});
 const base=`http://127.0.0.1:${port}`;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 try {
  let health;
- for(let i=0;i<60;i++){try{health=await (await fetch(base+'/api/health')).json();if(health.ok && (!process.env.REDIS_URL || health.cache==='connected'))break}catch{}await pause(200)}
- assert.ok(health?.ok,'backend must start');
+ for(let i=0;i<100;i++){if(child.exitCode!==null)break;try{health=await (await fetch(base+'/api/health')).json();if(health.ok && (!process.env.REDIS_URL || health.cache==='connected'))break}catch{}await pause(200)}
+ assert.ok(health?.ok,'backend must start'+(stderr?`\n${stderr.trim()}`:''));
  assert.equal((await fetch(base+'/api/overview/plots')).status,401);
  for(const [route,method] of [['/api/hardware/commands','GET'],['/api/hardware/readings','POST'],['/api/hardware/commands/1/ack','POST']])assert.equal((await fetch(base+route,{method})).status,401);
  const login=await fetch(base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'manager',password:'manager123'})});assert.equal(login.status,200);
